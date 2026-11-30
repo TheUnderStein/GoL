@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dependencies.h                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:33:58 by adeville          #+#    #+#             */
-/*   Updated: 2026/11/30 16:57:02 by adeville         ###   ########.fr       */
+/*   Updated: 2026/11/30 23:51:16 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,5 +16,7 @@
 # include <SDL3/SDL.h>
 # include <stdio.h>
 # include <stdlib.h>
+# include <unistd.h>
+# include <string.h>
 
 #endif

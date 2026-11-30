@@ -1,0 +1,5 @@
+-Wall
+-Wextra
+-Werror
+-Iinclude
+-Idependencies/sdl3-install/include
