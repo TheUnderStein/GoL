@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gc_alloc.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/11/30 20:47:20 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 00:05:36 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,20 +14,20 @@
 
 void	*node_alloc(void)
 {
-	unsigned char	*arena;
+	unsigned char	*block;
 	t_ArenaNode		*node;
 	t_arena			*self;
 
 	self = gc_self();
 	node = malloc(sizeof(t_ArenaNode));
-	arena = malloc(self->new_capacity * sizeof(*arena));
-	if (!node || !arena)
-		return (NULL);
+	block = malloc(self->new_capacity * sizeof(*block));
+	if (!node || !block)
+ 		return (free(node), free(block), NULL);
 	*node = (t_ArenaNode){
 		.prev = NULL,
 		.used = 0,
 		.capacity = self->new_capacity,
-		.block = (unsigned char *)arena
+		.block = (unsigned char *)block
 	};
 	return (node);
 }
@@ -37,9 +37,12 @@ void	*gc_alloc(size_t size)
 	t_ArenaNode	*node;
 	t_arena	*arena;
 	
+	size = (size + GC_ALIGN - 1) & ~(size_t)(GC_ALIGN - 1);
 	arena = gc_self();
 	if (!arena->head || size > (arena->head->capacity - arena->head->used))
 	{
+		while (arena->new_capacity < size)
+			arena->new_capacity *= 2;
 		node = node_alloc();
 		if (!node)
 			return (NULL);
