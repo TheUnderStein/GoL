@@ -1,0 +1,60 @@
+NAME		= gol
+
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+
+# ---- Sources -------------------------------------------------------------- #
+# Add new files here (e.g. src/grid.c)
+SRCS		= main.c
+
+OBJ_DIR		= obj
+OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)
+DEPS		= $(OBJS:.o=.d)
+
+# ---- SDL3 (built locally into dependencies/) ------------------------------ #
+DEP_DIR		= dependencies
+SDL_SRC		= $(DEP_DIR)/SDL
+SDL_BUILD	= $(SDL_SRC)/build
+SDL_PREFIX	= $(CURDIR)/$(DEP_DIR)/sdl3-install
+SDL_LIB		= $(SDL_PREFIX)/lib/libSDL3.so
+SDL_REPO	= https://github.com/libsdl-org/SDL.git
+
+INCLUDES	= -Iinclude -I$(SDL_PREFIX)/include
+LDFLAGS		= -L$(SDL_PREFIX)/lib -Wl,-rpath,$(SDL_PREFIX)/lib
+LDLIBS		= -lSDL3
+
+# ---- Rules ---------------------------------------------------------------- #
+all: $(NAME)
+
+$(NAME): $(SDL_LIB) $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LDLIBS) -o $@
+
+$(OBJ_DIR)/%.o: %.c | $(SDL_LIB)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
+
+# Clones SDL if missing, then builds and installs it locally (only once)
+$(SDL_LIB):
+	@if [ ! -f $(SDL_SRC)/CMakeLists.txt ]; then \
+		git clone --depth 1 $(SDL_REPO) $(SDL_SRC); \
+	fi
+	cmake -S $(SDL_SRC) -B $(SDL_BUILD) -DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=$(SDL_PREFIX) -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+	cmake --build $(SDL_BUILD) -j$$(nproc)
+	cmake --install $(SDL_BUILD)
+
+clean:
+	rm -rf $(OBJ_DIR)
+
+fclean: clean
+	rm -f $(NAME)
+
+# Removes the SDL build too (next `make` rebuilds it, takes a while)
+distclean: fclean
+	rm -rf $(SDL_BUILD) $(SDL_PREFIX)
+
+re: fclean all
+
+-include $(DEPS)
+
+.PHONY: all clean fclean distclean re
