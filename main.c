@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/11/30 16:47:43 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 00:55:16 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,4 +18,3 @@ int	main(int argc, char **argv)
 	(void)argv;
 	return (0);
 }
-

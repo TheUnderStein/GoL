@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:50:15 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 00:06:19 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 01:01:21 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,10 +30,7 @@ typedef struct s_arena{
 	size_t		new_capacity;
 }	t_arena;
 
-t_arena	*gc_self(void);
 t_error	gc_cleanup(void);
-void	*node_alloc(void);
 void	*gc_alloc(size_t size);
-t_error	gc_register(t_ArenaNode *node);
 
 #endif
