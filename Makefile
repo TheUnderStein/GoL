@@ -7,8 +7,7 @@ CFLAGS		= -Wall -Wextra -Werror
 # Add new files here (e.g. src/grid.c)
 SRCS		= \
 				main.c \
-				src/gc/gc_alloc.c \
-				src/gc/gc_registery.c \
+				src/gc/gc_arena.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)
