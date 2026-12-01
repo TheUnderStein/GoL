@@ -8,6 +8,9 @@ CFLAGS		= -Wall -Wextra -Werror
 SRCS		= \
 				main.c \
 				src/gc/gc_arena.c \
+				src/life/grid.c \
+				src/life/rules.c \
+				src/render/render.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)

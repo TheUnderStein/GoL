@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dependencies.h                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:33:58 by adeville          #+#    #+#             */
-/*   Updated: 2026/11/30 23:51:16 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:08:09 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,5 +18,6 @@
 # include <stdlib.h>
 # include <unistd.h>
 # include <string.h>
+# include <time.h>
 
 #endif

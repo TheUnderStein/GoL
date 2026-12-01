@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 17:48:43 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:39:13 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ static int	count_neihgbors(size_t x, size_t y)
 static t_cell	next_state(t_cell alive, int n)
 {
 	if (alive)
-		return (n == 2 || n == 3);
+		return (n == 2|| n == 3);
 	return (n == 3);
 }
 
@@ -72,3 +72,18 @@ void	grid_step(void)
 	}
 	grid_swap();
 }
+
+void	grid_randomize(int density)
+{
+	t_grid *grid;
+	size_t i;
+
+	grid = *grid_self();
+	i = 0;
+	while (i < grid->w * grid->h)
+	{
+		grid->cells[i] = (rand() % 100 < density);
+		i++;
+	}
+}
+
