@@ -1,0 +1,35 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   life.h                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
+/*   Updated: 2026/12/01 17:49:17 by adeville         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef LIFE_H
+# define LIFE_H
+
+# include "dependencies.h"
+# include "error.h"
+
+
+typedef unsigned char t_cell;
+
+typedef struct s_grid {
+	size_t			w;
+	size_t			h;
+	t_cell			*cells;
+	t_cell			*next;
+}	t_grid;
+
+t_error	grid_init(size_t w, size_t h);
+t_cell	*cell(size_t x, size_t y);
+t_grid	**grid_self(void);
+void	grid_clear(void);
+void	grid_swap(void);
+void	grid_step(void);
+#endif
