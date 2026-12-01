@@ -12,6 +12,7 @@
 
 #include <unistd.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include "dependencies.h"
 #include "gc.h"
 #include "life.h"
@@ -39,30 +40,54 @@ static size_t	put(char *buf, size_t i, const char *s, size_t len)
 	return (i + len);
 }
 
+/*
+** pad[0] = spaces before each row, pad[1] = empty lines above the grid,
+** so the grid sits in the middle of the terminal. 0 if it doesn't fit
+** or if stdout isn't a terminal.
+*/
+static void	term_offset(t_grid *grid, size_t pad[2])
+{
+	struct winsize	ws;
+
+	pad[0] = 0;
+	pad[1] = 0;
+	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
+		return ;
+	if (ws.ws_col > grid->w * CELL_COLS)
+		pad[0] = (ws.ws_col - grid->w * CELL_COLS) / 2;
+	if (ws.ws_row > grid->h)
+		pad[1] = (ws.ws_row - grid->h) / 2;
+}
+
 /* Writes one row; only emits a color code when the color changes. */
-static size_t	draw_row(char *buf, size_t i, size_t y, int *last)
+static size_t	draw_row(char *buf, size_t i, size_t y, size_t left)
 {
 	t_grid	*grid;
 	size_t	x;
 	int		alive;
+	int		last;
 
 	grid = *grid_self();
+	memset(buf + i, ' ', left);
+	i += left;
+	last = -1;
 	x = 0;
 	while (x < grid->w)
 	{
 		alive = (*cell(x, y) != 0);
-		if (alive != *last)
+		if (alive != last)
 		{
 			if (alive)
 				i = put(buf, i, COLOR_ALIVE, COLOR_LEN);
 			else
 				i = put(buf, i, COLOR_DEAD, COLOR_LEN);
-			*last = alive;
+			last = alive;
 		}
 		i = put(buf, i, CELL_CHAR, CELL_LEN);
 		x++;
 	}
-	buf[i++] = '\n';
+	if (y + 1 < grid->h)
+		buf[i++] = '\n';
 	return (i);
 }
 
@@ -72,20 +97,22 @@ t_error	render(void)
 	char	*buf;
 	size_t	i;
 	size_t	y;
-	int		last;
+	size_t	pad[2];
 
 	grid = *grid_self();
 	if (!grid)
 		return (init_error);
-	buf = frame_buffer(sizeof(CLEAR_HOME) + sizeof(COLOR_RESET)
-			+ grid->h * (grid->w * (COLOR_LEN + CELL_LEN) + 1));
+	term_offset(grid, pad);
+	buf = frame_buffer(sizeof(CLEAR_HOME) + sizeof(COLOR_RESET) + pad[1]
+			+ grid->h * (pad[0] + grid->w * (COLOR_LEN + CELL_LEN) + 1));
 	if (!buf)
 		return (alloc_error);
 	i = put(buf, 0, CLEAR_HOME, sizeof(CLEAR_HOME) - 1);
-	last = -1;
+	memset(buf + i, '\n', pad[1]);
+	i += pad[1];
 	y = 0;
 	while (y < grid->h)
-		i = draw_row(buf, i, y++, &last);
+		i = draw_row(buf, i, y++, pad[0]);
 	i = put(buf, i, COLOR_RESET, sizeof(COLOR_RESET) - 1);
 	if (write(STDOUT_FILENO, buf, i) != (ssize_t)i)
 		return (self_error);

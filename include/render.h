@@ -22,6 +22,7 @@
 # define COLOR_LEN		5
 # define CELL_CHAR		"██"
 # define CELL_LEN		6
+# define CELL_COLS		2
 
 t_error	render(void);
 
