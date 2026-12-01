@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 17:49:17 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:05:04 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,4 +32,5 @@ t_grid	**grid_self(void);
 void	grid_clear(void);
 void	grid_swap(void);
 void	grid_step(void);
+void	grid_randomize(int density);
 #endif
