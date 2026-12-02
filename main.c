@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:53:10 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 21:17:43 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,11 +22,11 @@
 int	main(int argc, char **argv)
 {
 	int 	running;
+	int		pause;
 	t_data	test;
 	Uint64	last_step;
 	size_t	size;
 	size_t	density;
-	
 
 	if (argc == 3)
 	{
@@ -36,6 +36,7 @@ int	main(int argc, char **argv)
 		if (SDL_init(&test))
 			return (1);
 		running = 1;
+		pause = 0;
 		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
 			return (1);
 		grid_resize(test.width * test.ratio / CELL,
@@ -45,14 +46,17 @@ int	main(int argc, char **argv)
 		last_step = SDL_GetTicks();
 		while (running)
 		{
-			event_manager(&running);
-			if (SDL_GetTicks() - last_step >= STEP_MS)
+			event_manager(&running, &pause);
+			if (!pause)
 			{
-				grid_step();
-				last_step = SDL_GetTicks();
+				if (SDL_GetTicks() - last_step >= STEP_MS)
+				{
+					grid_step();
+					last_step = SDL_GetTicks();
+				}
+				set_background();
+				render_cells();
 			}
-			set_background();
-			render_cells();
 		}
 	}
 	return (render_cleanup(),gc_cleanup(), 0);
