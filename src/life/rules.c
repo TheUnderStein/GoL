@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:51:07 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 21:39:52 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ static int	is_alive(size_t x, size_t y)
 	grid = *grid_self();
 	if (x >= grid->w || y >= grid->h)
 		return (0);
-	return (*cell(x, y));
+	return (*cell(x, y) == ALIVE);
 }
 
 static int	count_neihgbors(size_t x, size_t y)
@@ -44,11 +44,15 @@ static int	count_neihgbors(size_t x, size_t y)
 	return (n);
 }
 
-static t_cell	next_state(t_cell alive, int n)
+static t_cell	next_state(t_cell c, int n)
 {
-	if (alive)
-		return (n == 2|| n == 3);
-	return (n == 3);
+	if (c == ALIVE && (n == 2 || n == 3))
+		return (ALIVE);
+	if (c < ALIVE && n == 3)
+		return (ALIVE);
+	if (c > 0)
+		return (c - 1);
+	return (DEAD);
 }
 
 void	grid_step(void)
@@ -90,7 +94,7 @@ void	grid_randomize(int size, int density)
 		x = x0;
 		while (x < x0 + size)
 		{
-			*cell(x, y) = (rand() % 100 < density);
+			*cell(x, y) = (rand() % 100 < density) * ALIVE;
 			x++;
 		}
 		y++;

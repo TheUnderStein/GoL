@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:31:12 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 22:37:02 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,24 +62,26 @@ t_error	set_background(void)
 	return (no_error);
 }
 
-t_error	render_cells(void)
+t_error	render_cells(Uint32 *colour)
 {
 	t_grid			*grid;
 	SDL_Renderer	*ren;
 	SDL_FRect		r;
 	size_t			x;
 	size_t			y;
+	int				v;
+	t_cell			c;
 
 	grid = *grid_self();
 	ren =  *get_renderer();
 	y = 0;
-	SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
 	while (y < grid->h)
 	{
 		x = 0;
 		while (x < grid->w)
 		{
-			if(*cell(x, y) != 0)
+			c = *cell(x, y);
+			if(c != DEAD)
 			{
 				r = (SDL_FRect){
 					x * CELL,
@@ -87,6 +89,11 @@ t_error	render_cells(void)
 					CELL - 1,
 					CELL - 1
 				};
+				if (c == ALIVE)
+					v = 255;
+				else
+					v = c * 100 / ALIVE;
+				SDL_SetRenderDrawColor(ren, RED(*colour) * v / 255,  GREEN(*colour) * v / 255,  BLUE(*colour) * v / 255, 255);
 				SDL_RenderFillRect(ren, &r);
 			}
 			x++;

@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:52:58 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 21:28:33 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@
 # include "dependencies.h"
 # include "error.h"
 
+# define DEAD 0
+# define ALIVE 10
 
 typedef unsigned char t_cell;
 
