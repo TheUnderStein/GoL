@@ -5,116 +5,112 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/01 16:04:37 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 18:21:42 by adeville         ###   ########.fr       */
+/*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
+/*   Updated: 2026/12/02 22:37:02 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <unistd.h>
-#include <string.h>
-#include <sys/ioctl.h>
 #include "dependencies.h"
-#include "gc.h"
-#include "life.h"
+#include "parser.h"
 #include "render.h"
+#include "error.h"
+#include "life.h"
+#include "gc.h"
 
-/* One buffer reused for every frame; only grows if the grid gets bigger. */
-static char	*frame_buffer(size_t size)
+
+static SDL_Window	**get_window(void)
 {
-	static char		*buf = NULL;
-	static size_t	cap = 0;
+	static SDL_Window	*window = NULL;
 
-	if (size > cap)
-	{
-		buf = gc_alloc(size);
-		if (!buf)
-			return (cap = 0, NULL);
-		cap = size;
-	}
-	return (buf);
+	return (&window);
 }
 
-static size_t	put(char *buf, size_t i, const char *s, size_t len)
+static SDL_Renderer	**get_renderer(void)
 {
-	memcpy(buf + i, s, len);
-	return (i + len);
+	static SDL_Renderer	*renderer = NULL;
+
+	return (&renderer);
 }
 
-/*
-** pad[0] = spaces before each row, pad[1] = empty lines above the grid,
-** so the grid sits in the middle of the terminal. 0 if it doesn't fit
-** or if stdout isn't a terminal.
-*/
-static void	term_offset(t_grid *grid, size_t pad[2])
+t_error	SDL_init(t_data *data)
 {
-	struct winsize	ws;
-
-	pad[0] = 0;
-	pad[1] = 0;
-	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
-		return ;
-	if (ws.ws_col > grid->w * CELL_COLS)
-		pad[0] = (ws.ws_col - grid->w * CELL_COLS) / 2;
-	if (ws.ws_row > grid->h)
-		pad[1] = (ws.ws_row - grid->h) / 2;
-}
-
-/* Writes one row; only emits a color code when the color changes. */
-static size_t	draw_row(char *buf, size_t i, size_t y, size_t left)
-{
-	t_grid	*grid;
-	size_t	x;
-	int		alive;
-	int		last;
-
-	grid = *grid_self();
-	memset(buf + i, ' ', left);
-	i += left;
-	last = -1;
-	x = 0;
-	while (x < grid->w)
-	{
-		alive = (*cell(x, y) != 0);
-		if (alive != last)
-		{
-			if (alive)
-				i = put(buf, i, COLOR_ALIVE, COLOR_LEN);
-			else
-				i = put(buf, i, COLOR_DEAD, COLOR_LEN);
-			last = alive;
-		}
-		i = put(buf, i, CELL_CHAR, CELL_LEN);
-		x++;
-	}
-	if (y + 1 < grid->h)
-		buf[i++] = '\n';
-	return (i);
-}
-
-t_error	render(void)
-{
-	t_grid	*grid;
-	char	*buf;
-	size_t	i;
-	size_t	y;
-	size_t	pad[2];
-
-	grid = *grid_self();
-	if (!grid)
+	SDL_DisplayID			id;
+	const SDL_DisplayMode	*mode;
+	
+	if (!SDL_Init(SDL_INIT_VIDEO))
 		return (init_error);
-	term_offset(grid, pad);
-	buf = frame_buffer(sizeof(CLEAR_HOME) + sizeof(COLOR_RESET) + pad[1]
-			+ grid->h * (pad[0] + grid->w * (COLOR_LEN + CELL_LEN) + 1));
-	if (!buf)
-		return (alloc_error);
-	i = put(buf, 0, CLEAR_HOME, sizeof(CLEAR_HOME) - 1);
-	memset(buf + i, '\n', pad[1]);
-	i += pad[1];
+
+	id = SDL_GetPrimaryDisplay();
+	mode = SDL_GetDesktopDisplayMode(id);
+	if (!mode)
+		return (init_error);
+	data->width = mode->w;
+	data->height = mode->h;
+	if (!SDL_CreateWindowAndRenderer(
+		"Game of Life", (data->width * data->ratio), (data->height * data->ratio),
+		SDL_WINDOW_RESIZABLE, get_window(), get_renderer()))
+		return (SDL_Log("%s", SDL_GetError()), init_error);
+	SDL_SetRenderVSync(*get_renderer(), 1);
+	return (no_error);
+}
+
+t_error	set_background(void)
+{
+	if (!SDL_SetRenderDrawColor(*get_renderer(), 0, 0, 0, 255)
+								|| !SDL_RenderClear(*get_renderer()))
+		return (render_error);
+	return (no_error);
+}
+
+t_error	render_cells(Uint32 *colour)
+{
+	t_grid			*grid;
+	SDL_Renderer	*ren;
+	SDL_FRect		r;
+	size_t			x;
+	size_t			y;
+	int				v;
+	t_cell			c;
+
+	grid = *grid_self();
+	ren =  *get_renderer();
 	y = 0;
 	while (y < grid->h)
-		i = draw_row(buf, i, y++, pad[0]);
-	i = put(buf, i, COLOR_RESET, sizeof(COLOR_RESET) - 1);
-	if (write(STDOUT_FILENO, buf, i) != (ssize_t)i)
-		return (self_error);
+	{
+		x = 0;
+		while (x < grid->w)
+		{
+			c = *cell(x, y);
+			if(c != DEAD)
+			{
+				r = (SDL_FRect){
+					x * CELL,
+					y * CELL,
+					CELL - 1,
+					CELL - 1
+				};
+				if (c == ALIVE)
+					v = 255;
+				else
+					v = c * 100 / ALIVE;
+				SDL_SetRenderDrawColor(ren, RED(*colour) * v / 255,  GREEN(*colour) * v / 255,  BLUE(*colour) * v / 255, 255);
+				SDL_RenderFillRect(ren, &r);
+			}
+			x++;
+		}
+		y++;
+	}
+	SDL_RenderPresent(ren);
 	return (no_error);
+}
+
+void	render_cleanup(void)
+{
+	if (*get_renderer())
+		SDL_DestroyRenderer(*get_renderer());
+	if (*get_window())
+		SDL_DestroyWindow(*get_window());
+	*get_renderer() = NULL;
+	*get_window() = NULL;
+	SDL_Quit();
 }
