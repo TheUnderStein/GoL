@@ -1,4 +1,4 @@
-NAME		= gol
+NAME		= Terminal-GoL
 
 CC			= cc
 CFLAGS		= -Wall -Wextra -Werror
