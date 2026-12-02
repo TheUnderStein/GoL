@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 18:53:20 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:31:41 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 
 # define CELL 10
+# define STEP_MS 100
 
 # include "error.h"
 # include "parser.h"

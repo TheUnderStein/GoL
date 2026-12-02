@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 19:28:46 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:31:12 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,12 +44,13 @@ t_error	SDL_init(t_data *data)
 	mode = SDL_GetDesktopDisplayMode(id);
 	if (!mode)
 		return (init_error);
-	data->width = mode->w * data->ratio;
-	data->height = mode->h * data->ratio;
+	data->width = mode->w;
+	data->height = mode->h;
 	if (!SDL_CreateWindowAndRenderer(
-		"Game of Life", (data->width), (data->height),
-		0, get_window(), get_renderer()))
+		"Game of Life", (data->width * data->ratio), (data->height * data->ratio),
+		SDL_WINDOW_RESIZABLE, get_window(), get_renderer()))
 		return (SDL_Log("%s", SDL_GetError()), init_error);
+	SDL_SetRenderVSync(*get_renderer(), 1);
 	return (no_error);
 }
 
