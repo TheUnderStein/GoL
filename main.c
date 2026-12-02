@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 23:05:18 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 23:14:53 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ int	main(int argc, char **argv)
 		if (SDL_init(&test))
 			return (1);
 		running = 1;
-		pause = 0;
+		pause = 1;
 		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
 			return (1);
 		grid_resize(test.width * test.ratio / CELL,
