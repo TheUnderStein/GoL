@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 21:17:43 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 22:35:56 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ int	main(int argc, char **argv)
 	Uint64	last_step;
 	size_t	size;
 	size_t	density;
+	Uint32  colour;
 
 	if (argc == 3)
 	{
@@ -43,10 +44,11 @@ int	main(int argc, char **argv)
 			test.height * test.ratio / CELL);
 		srand(time(NULL));
 		grid_randomize(size, density);
+		colour = PAL_WHITE;
 		last_step = SDL_GetTicks();
 		while (running)
 		{
-			event_manager(&running, &pause);
+			event_manager(&running, &pause, &colour);
 			if (!pause)
 			{
 				if (SDL_GetTicks() - last_step >= STEP_MS)
@@ -54,9 +56,9 @@ int	main(int argc, char **argv)
 					grid_step();
 					last_step = SDL_GetTicks();
 				}
-				set_background();
-				render_cells();
 			}
+			set_background();
+			render_cells(&colour);
 		}
 	}
 	return (render_cleanup(),gc_cleanup(), 0);
