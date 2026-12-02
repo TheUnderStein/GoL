@@ -86,6 +86,12 @@ void	grid_randomize(int size, int density)
 	size_t	y;
 
 	grid = *grid_self();
+	if (size < 0)
+		size = 0;
+	if ((size_t)size > grid->w)
+		size = grid->w;
+	if ((size_t)size > grid->h)
+		size = grid->h;
 	y0 = (grid->h - size) / 2;
 	x0 = (grid->w - size) / 2;
 	y = y0;
