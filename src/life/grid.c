@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:31 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 17:49:11 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:23:17 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ t_cell *cell(size_t x, size_t y)
 	t_grid	*grid;
 
 	grid = *grid_self();
-	return (&grid->cells[y * grid->w + x]);
+	return (&grid->cells[y * grid->stride + x]);
 }
 
 t_error	grid_init(size_t w, size_t h)
@@ -42,7 +42,8 @@ t_error	grid_init(size_t w, size_t h)
 
 	if (!grid->cells || !grid->next)
 		return (alloc_error);
-
+	grid->stride = w;
+	grid->max_h = h;
 	grid->w = w;
 	grid->h = h;
 	*grid_self() = grid;	
@@ -61,10 +62,25 @@ void	grid_swap(void)
 	grid->next = tmp;
 }
 
+void	grid_resize(size_t w, size_t h)
+{
+	t_grid	*grid;
+
+	grid = *grid_self();
+	if (w > grid->stride)
+		w = grid->stride;
+
+	if (h > grid->max_h)
+		h = grid->max_h;
+
+	grid->w = w;
+	grid->h = h;
+}
+
 void	grid_clear(void)
 {
 	t_grid *grid;
 
 	grid = *grid_self();
-	memset(grid->cells, 0, grid->w * grid->h);
+	memset(grid->cells, 0, grid->stride * grid->max_h);
 }
