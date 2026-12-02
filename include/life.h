@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 18:05:04 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:30:23 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 
 
 typedef unsigned char t_cell;
+
+
 
 typedef struct s_grid {
 	size_t			w;

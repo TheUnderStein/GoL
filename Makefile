@@ -11,6 +11,7 @@ SRCS		= \
 				src/life/grid.c \
 				src/life/rules.c \
 				src/render/render.c \
+				src/input/events.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)
