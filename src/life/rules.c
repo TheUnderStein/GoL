@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:19:53 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:51:07 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,18 +73,22 @@ void	grid_step(void)
 	grid_swap();
 }
 
-void	grid_randomize(int density)
+void	grid_randomize(int size, int density)
 {
 	t_grid	*grid;
+	size_t	x0;
+	size_t	y0;
 	size_t	x;
 	size_t	y;
 
 	grid = *grid_self();
-	y = 0;
-	while (y < grid->h)
+	y0 = (grid->h - size) / 2;
+	x0 = (grid->w - size) / 2;
+	y = y0;
+	while (y < y0 + size)
 	{
-		x = 0;
-		while (x < grid->w)
+		x = x0;
+		while (x < x0 + size)
 		{
 			*cell(x, y) = (rand() % 100 < density);
 			x++;

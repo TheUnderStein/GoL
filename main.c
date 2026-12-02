@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:34:55 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:53:10 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,10 +24,14 @@ int	main(int argc, char **argv)
 	int 	running;
 	t_data	test;
 	Uint64	last_step;
+	size_t	size;
+	size_t	density;
 	
-	(void)argv;
-	if (argc == 1)
+
+	if (argc == 3)
 	{
+		size = atoi(argv[1]);
+		density = atoi(argv[2]);
 		test.ratio = 0.8;
 		if (SDL_init(&test))
 			return (1);
@@ -37,7 +41,7 @@ int	main(int argc, char **argv)
 		grid_resize(test.width * test.ratio / CELL,
 			test.height * test.ratio / CELL);
 		srand(time(NULL));
-		grid_randomize(30);
+		grid_randomize(size, density);
 		last_step = SDL_GetTicks();
 		while (running)
 		{
