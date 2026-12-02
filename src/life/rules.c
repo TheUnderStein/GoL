@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 18:39:13 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:19:53 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,7 @@ void	grid_step(void)
 		x = 0;
 		while (x < grid->w)
 		{
-			grid->next[y * grid->w + x] = next_state(*cell(x, y),
+			grid->next[y * grid->stride + x] = next_state(*cell(x, y),
 									count_neihgbors(x, y));
 			x++;
 		}
@@ -75,15 +75,21 @@ void	grid_step(void)
 
 void	grid_randomize(int density)
 {
-	t_grid *grid;
-	size_t i;
+	t_grid	*grid;
+	size_t	x;
+	size_t	y;
 
 	grid = *grid_self();
-	i = 0;
-	while (i < grid->w * grid->h)
+	y = 0;
+	while (y < grid->h)
 	{
-		grid->cells[i] = (rand() % 100 < density);
-		i++;
+		x = 0;
+		while (x < grid->w)
+		{
+			*cell(x, y) = (rand() % 100 < density);
+			x++;
+		}
+		y++;
 	}
 }
 
