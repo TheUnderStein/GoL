@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 19:36:51 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 21:15:59 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,6 @@
 
 # include "error.h"
 
-t_error	event_manager(int *running);
+t_error	event_manager(int *running, int *pause);
 
 #endif
