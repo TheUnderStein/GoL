@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:33:58 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 18:08:09 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:22:20 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,5 +19,6 @@
 # include <unistd.h>
 # include <string.h>
 # include <time.h>
+#include <sys/ioctl.h>
 
 #endif

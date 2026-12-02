@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 18:39:31 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:36:33 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,30 +15,34 @@
 #include "gc.h"
 #include "life.h"
 #include "render.h"
+#include "parser.h"
+#include "event.h"
 
 
 int	main(int argc, char **argv)
 {
-	int w;
-	int	h;
-	int i;
-
-	if (argc == 3)
+	int running;
+	t_data test;
+	
+	(void)argv;
+	if (argc == 1)
 	{
-		w = atoi(argv[1]);
-		h = atoi(argv[2]);
-		i = 1;
-		if (w <= 0 || h <= 0 || grid_init(w, h) != no_error)
+		test.ratio = 0.2;
+		if (SDL_init(&test))
+			return (1);
+		running = 1;
+		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
 			return (1);
 		srand(time(NULL));
 		grid_randomize(30);
-		while (i)
+		while (running)
 		{
-			render();
+			event_manager(&running);
+			set_background();
+			render_cells();
 			grid_step();
-			usleep(100000);
-			i++;
+			SDL_Delay(100);
 		}
 	}
-	return (gc_cleanup(), 0);
+	return (render_cleanup(),gc_cleanup(), 0);
 }

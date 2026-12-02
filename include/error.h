@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   error.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:17:50 by adeville          #+#    #+#             */
-/*   Updated: 2026/11/30 23:50:07 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:03:55 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ typedef enum e_error
 	not_found_error = -3,
 	init_error		= -4,
 	argument_error	= -5,
+	render_error	= -6,
 }	t_error;
 
 #endif
