@@ -71,9 +71,12 @@ t_error	render_cells(Uint32 *colour)
 	size_t			y;
 	int				v;
 	t_cell			c;
+	int				out_w;
+	int				out_h;
 
 	grid = *grid_self();
 	ren =  *get_renderer();
+	SDL_GetCurrentRenderOutputSize(ren, &out_w, &out_h);
 	y = 0;
 	while (y < grid->h)
 	{
@@ -84,8 +87,8 @@ t_error	render_cells(Uint32 *colour)
 			if(c != DEAD)
 			{
 				r = (SDL_FRect){
-					x * CELL,
-					y * CELL,
+					(out_w - (float)grid->w * CELL) / 2 + x * CELL,
+					(out_h - (float)grid->h * CELL) / 2 + y * CELL,
 					CELL - 1,
 					CELL - 1
 				};

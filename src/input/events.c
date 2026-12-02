@@ -39,8 +39,6 @@ t_error	event_manager(int *running, int *pause, Uint32 *colour)
 			*running = 0;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)
 			*running = 0;
-		if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
-			grid_resize(event.window.data1 / CELL, event.window.data2 / CELL);
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_SPACE)
 			*pause = !*pause;
 		
