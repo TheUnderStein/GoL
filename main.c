@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 19:36:33 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:38:37 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ int	main(int argc, char **argv)
 	(void)argv;
 	if (argc == 1)
 	{
-		test.ratio = 0.2;
+		test.ratio = 0.8;
 		if (SDL_init(&test))
 			return (1);
 		running = 1;
