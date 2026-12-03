@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 01:08:53 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:45:57 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,9 +55,9 @@ typedef enum e_render_type {
 # define GREEN(c)		(((c) >> 8) & 0xFF)
 # define BLUE(c)		((c) & 0xFF)
 
-t_error	render_cells(t_event *data, Uint64 now);
-void	render_cleanup(void);
-t_error	SDL_init(t_data *data);
-t_error	set_background(void);
+t_error		render_cells(t_event *data, Uint64 now);
+void		render_cleanup(void);
+t_error		SDL_init(t_data *data);
+t_error		set_background(void);
 
 #endif
