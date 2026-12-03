@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 16:16:57 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:27:54 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,12 @@
 # define RENDER_H
 
 
-# define CELL_MIN		5
-# define CELL_MAX		40
-# define STEP_MS 		100
-# define FADE_MS 		1000
+# define CELL_MIN		2
+# define CELL_MAX		50
+# define STEP_MS 		1
+# define FADE_MS 		2000
 # define FADE_START		0.4f
+# define GAP_MIN		5
 
 # include "error.h"
 # include "parser.h"
@@ -28,6 +29,12 @@ typedef enum e_render_type {
 	WINDOW,
 	RENDERER,
 } t_render_type;
+
+typedef struct s_pixels {
+	void	*pixels;
+	int		pitch;
+	Uint32	*row;
+}	t_pixels;
 
 # define CLEAR_HOME		"\033[2J\033[H"
 # define COLOR_ALIVE	"\033[34m"
@@ -52,6 +59,7 @@ typedef enum e_render_type {
 # define RAINBOW_SPEED	10
 # define RAINBOW_CYCLES 2
 
+# define ALPHA(c)			(((c) >> 24) & 0xFF)
 # define RED(c)			(((c) >> 16) & 0xFF)
 # define GREEN(c)		(((c) >> 8) & 0xFF)
 # define BLUE(c)		((c) & 0xFF)
@@ -59,6 +67,7 @@ typedef enum e_render_type {
 t_error		render_cells(t_event *data, Uint64 now);
 void		render_cleanup(void);
 t_error		SDL_init(t_data *data);
+t_error		texture_init(size_t w, size_t h);
 t_error		set_background(void);
 
 #endif

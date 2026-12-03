@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 13:40:18 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:28:39 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,8 @@ int	main(int argc, char **argv)
 		};
 		if (grid_init(test.width / CELL_MIN, test.height / CELL_MIN) != no_error)
 			return (1);
+		if (texture_init(test.width / CELL_MIN, test.height / CELL_MIN) != no_error)
+			return (1);
 		srand(time(NULL));
 		grid_randomize(size, density);
 		last_step = SDL_GetTicks();
@@ -61,10 +63,11 @@ int	main(int argc, char **argv)
 				last_step = now;
 				event_data.restart = false;
 			}
-			if (event_data.pause && event_data.next_step && (SDL_GetTicks() - last_step >= STEP_MS))
+			
+			while (event_data.pause && event_data.next_step && (SDL_GetTicks() - last_step >= STEP_MS))
 			{
 				grid_step(now);
-				last_step = now;
+				last_step += STEP_MS;
 				event_data.next_step = false;
 			}
 			if (!event_data.pause)

@@ -1,7 +1,7 @@
 NAME		= gol
 
 CC			= cc
-CFLAGS		= -Wall -Wextra -Werror
+CFLAGS		= -Wall -Wextra -Werror -O2
 
 # ---- Sources -------------------------------------------------------------- #
 # Add new files here (e.g. src/grid.c)
