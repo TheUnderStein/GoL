@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 23:56:27 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:06:26 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,9 +22,11 @@
 int	main(int argc, char **argv)
 {
 	int 	running;
+	int		restart;
 	int		pause;
 	t_data	test;
 	Uint64	last_step;
+	Uint64	now;
 	size_t	size;
 	size_t	density;
 	Uint32  colour;
@@ -33,10 +35,11 @@ int	main(int argc, char **argv)
 	{
 		size = atoi(argv[1]);
 		density = atoi(argv[2]);
-		test.ratio = 0.8;
+		test.ratio = 1.0;
 		if (SDL_init(&test))
 			return (1);
 		running = 1;
+		restart = 0;
 		pause = 1;
 		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
 			return (1);
@@ -46,17 +49,25 @@ int	main(int argc, char **argv)
 		last_step = SDL_GetTicks();
 		while (running)
 		{
-			event_manager(&running, &pause, &colour);
+			now = SDL_GetTicks();
+			event_manager(&running, &pause, &colour, &restart);
+			if (restart)
+			{
+				grid_clear();
+				grid_randomize(size, density);
+				last_step = now;
+				restart = 0;
+			}
 			if (!pause)
 			{
 				if (SDL_GetTicks() - last_step >= STEP_MS)
 				{
-					grid_step();
-					last_step = SDL_GetTicks();
+					grid_step(now);
+					last_step = now;
 				}
 			}
 			set_background();
-			render_cells(&colour);
+			render_cells(&colour, now);
 		}
 	}
 	return (render_cleanup(),gc_cleanup(), 0);

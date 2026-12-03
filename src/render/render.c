@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 22:37:02 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:12:38 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,24 @@ t_error	SDL_init(t_data *data)
 	return (no_error);
 }
 
+static Uint32	hue_to_rgb(int h)
+{
+	int	x;
+
+	x = (h % 60) * 255 / 60;
+	if (h < 60)
+		return (255 << 16 | x << 8);
+	if (h < 120)
+		return ((255 - x) << 16 | 255 << 8);
+	if (h < 180)
+		return (255 << 8 | x);
+	if (h < 240)
+		return ((255 - x) << 8 | 255);
+	if (h < 300)
+		return (x << 16 | 255);
+	return (255 << 16 | (255 - x));
+}
+
 t_error	set_background(void)
 {
 	if (!SDL_SetRenderDrawColor(*get_renderer(), 0, 0, 0, 255)
@@ -62,17 +80,19 @@ t_error	set_background(void)
 	return (no_error);
 }
 
-t_error	render_cells(Uint32 *colour)
+
+t_error	render_cells(Uint32 *colour, Uint64 now)
 {
 	t_grid			*grid;
 	SDL_Renderer	*ren;
 	SDL_FRect		r;
+	Uint32			col;
 	size_t			x;
 	size_t			y;
-	int				v;
-	t_cell			c;
+	size_t			i;
 	int				out_w;
 	int				out_h;
+	float			b;
 
 	grid = *grid_self();
 	ren =  *get_renderer();
@@ -83,8 +103,14 @@ t_error	render_cells(Uint32 *colour)
 		x = 0;
 		while (x < grid->w)
 		{
-			c = *cell(x, y);
-			if(c != DEAD)
+			i = y *grid->stride + x;
+			if (grid->cells[i] == ALIVE)
+				b = 1.0f;
+			else if (grid->died_at[i])
+				b = FADE_START * (1 - (now - grid->died_at[i]) / (float)FADE_MS);
+			else
+				b = 0;
+			if (b > 0)
 			{
 				r = (SDL_FRect){
 					(out_w - (float)grid->w * CELL) / 2 + x * CELL,
@@ -92,11 +118,12 @@ t_error	render_cells(Uint32 *colour)
 					CELL - 1,
 					CELL - 1
 				};
-				if (c == ALIVE)
-					v = 255;
-				else
-					v = c * 100 / ALIVE;
-				SDL_SetRenderDrawColor(ren, RED(*colour) * v / 255,  GREEN(*colour) * v / 255,  BLUE(*colour) * v / 255, 255);
+				col = *colour;
+				if (col == PAL_RAINBOW)
+					col = hue_to_rgb((now / RAINBOW_SPEED
+						+ (x + y) * RAINBOW_SPREAD) % 360);
+				SDL_SetRenderDrawColor(ren, RED(col) * b,
+					GREEN(col) * b,BLUE(col) * b, 255);
 				SDL_RenderFillRect(ren, &r);
 			}
 			x++;

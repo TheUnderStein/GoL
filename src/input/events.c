@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 22:37:44 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:13:26 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,8 @@
 static Uint32	next_colour(Uint32 current)
 {
 	static const Uint32	palette[] = {PAL_WHITE, PAL_RED, PAL_ORANGE,
-		PAL_YELLOW, PAL_GREEN, PAL_CYAN, PAL_BLUE, PAL_PURPLE, PAL_PINK};
+		PAL_YELLOW, PAL_GREEN, PAL_CYAN, PAL_BLUE,
+		PAL_PURPLE, PAL_PINK, PAL_RAINBOW};
 	size_t				count;
 	size_t				i;
 
@@ -29,7 +30,7 @@ static Uint32	next_colour(Uint32 current)
 	return (palette[(i + 1) % count]);
 }
 
-t_error	event_manager(int *running, int *pause, Uint32 *colour)
+t_error	event_manager(int *running, int *pause, Uint32 *colour, int *restart)
 {
 	SDL_Event	event;
 
@@ -41,9 +42,10 @@ t_error	event_manager(int *running, int *pause, Uint32 *colour)
 			*running = 0;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_SPACE)
 			*pause = !*pause;
-		
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_C)
 			*colour = next_colour(*colour);
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_R)
+			*restart = 1;
 	}
 	return (no_error);
 }

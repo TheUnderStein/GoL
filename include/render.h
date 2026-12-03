@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 22:35:44 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:08:53 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,8 +14,10 @@
 # define RENDER_H
 
 
-# define CELL 10
-# define STEP_MS 100
+# define CELL			10
+# define STEP_MS 		100
+# define FADE_MS 		1000
+# define FADE_START		0.4f
 
 # include "error.h"
 # include "parser.h"
@@ -44,12 +46,15 @@ typedef enum e_render_type {
 # define PAL_BLUE		0x4361EE
 # define PAL_PURPLE		0x7209B7
 # define PAL_PINK		0xF72585
+# define PAL_RAINBOW	0x1000000
+# define RAINBOW_SPEED	10
+# define RAINBOW_SPREAD	3
 
 # define RED(c)			(((c) >> 16) & 0xFF)
 # define GREEN(c)		(((c) >> 8) & 0xFF)
 # define BLUE(c)		((c) & 0xFF)
 
-t_error	render_cells(Uint32 *colour);
+t_error	render_cells(Uint32 *colour, Uint64 now);
 void	render_cleanup(void);
 t_error	SDL_init(t_data *data);
 t_error	set_background(void);
