@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:45:57 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:56:45 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ typedef enum e_render_type {
 # define PAL_PINK		0xF72585
 # define PAL_RAINBOW	0x1000000
 # define RAINBOW_SPEED	10
-# define RAINBOW_SPREAD	3
+# define RAINBOW_CYCLES 2
 
 # define RED(c)			(((c) >> 16) & 0xFF)
 # define GREEN(c)		(((c) >> 8) & 0xFF)
