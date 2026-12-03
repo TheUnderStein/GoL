@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   grid.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:31 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 20:23:17 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:02:17 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,8 +39,9 @@ t_error	grid_init(size_t w, size_t h)
 
 	grid->cells = gc_alloc(w * h);
 	grid->next = gc_alloc(w * h);
+	grid->died_at = gc_alloc(w * h * sizeof(*grid->died_at));
 
-	if (!grid->cells || !grid->next)
+	if (!grid->cells || !grid->next || !grid->died_at)
 		return (alloc_error);
 	grid->stride = w;
 	grid->max_h = h;
@@ -83,4 +84,6 @@ void	grid_clear(void)
 
 	grid = *grid_self();
 	memset(grid->cells, 0, grid->stride * grid->max_h);
+	memset(grid->died_at, 0,
+		grid->stride * grid->max_h * sizeof(*grid->died_at));
 }

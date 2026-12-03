@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   rules.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 21:39:52 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 00:31:33 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,18 +48,17 @@ static t_cell	next_state(t_cell c, int n)
 {
 	if (c == ALIVE && (n == 2 || n == 3))
 		return (ALIVE);
-	if (c < ALIVE && n == 3)
+	if (c == DEAD && n == 3)
 		return (ALIVE);
-	if (c > 0)
-		return (c - 1);
 	return (DEAD);
 }
 
-void	grid_step(void)
+void	grid_step(Uint64 now)
 {
 	t_grid	*grid;
 	size_t	x;
 	size_t	y;
+	size_t	i;
 
 	grid = *grid_self();
 	y = 0;
@@ -68,8 +67,11 @@ void	grid_step(void)
 		x = 0;
 		while (x < grid->w)
 		{
-			grid->next[y * grid->stride + x] = next_state(*cell(x, y),
+			i = y * grid->stride + x;
+			grid->next[i] = next_state(*cell(x, y),
 									count_neihgbors(x, y));
+			if (grid->cells[i] == ALIVE && grid->next[i] == DEAD)
+				grid->died_at[i] = now;
 			x++;
 		}
 		y++;
