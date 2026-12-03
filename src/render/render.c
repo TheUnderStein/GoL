@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:56:58 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:11:23 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,7 @@ t_error	SDL_init(t_data *data)
 	SDL_DisplayID			id;
 	const SDL_DisplayMode	*mode;
 	
+	SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0");
 	if (!SDL_Init(SDL_INIT_VIDEO))
 		return (init_error);
 
