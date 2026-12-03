@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 16:00:03 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 00:13:40 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,31 @@ static Uint32	next_colour(Uint32 current)
 	while (i < count && palette[i] != current)
 		i++;
 	return (palette[(i + 1) % count]);
+}
+
+static void	paint(t_event *data, SDL_Event *event)
+{
+	float	x;
+	float	y;
+	size_t	cx;
+	size_t	cy;
+
+	if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN
+		&& event->button.button == SDL_BUTTON_LEFT)
+	{
+		x = event->button.x;
+		y = event->button.y;
+	}
+	else if (event->type == SDL_EVENT_MOUSE_MOTION
+		&& (event->motion.state & SDL_BUTTON_LMASK))
+	{
+		x = event->motion.x;
+		y = event->motion.y;
+	}
+	else
+		return ;
+	if (data->pause && screen_to_cell(data, x, y, &cx, &cy))
+		set_cell(cx, cy, data->erase ? DEAD : ALIVE, SDL_GetTicks());
 }
 
 static void move_camera(t_event *data)
@@ -68,6 +93,7 @@ t_error	event_manager(t_event *data)
 	SDL_Event	event;
 	int			old;
 
+
 	while (SDL_PollEvent(&event))
 	{
 		if (event.type == SDL_EVENT_QUIT)
@@ -80,11 +106,15 @@ t_error	event_manager(t_event *data)
 			data->colour = next_colour(data->colour);
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_R)
 			data->restart = true;
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_T
+				&& !event.key.repeat)
+			data->erase = !data->erase;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
 			&& !event.key.repeat)
 			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_N)
 			data->next_step = true;
+		paint(data, &event);
 		if (event.type == SDL_EVENT_MOUSE_WHEEL)
 		{
 			old = data->current_cell_size;

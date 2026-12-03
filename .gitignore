@@ -1,0 +1,9 @@
+# Build output
+obj/
+gol
+
+# SDL3 source and build, downloaded and built by `make`
+dependencies/
+
+# macOS
+.DS_Store
