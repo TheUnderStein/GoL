@@ -41,4 +41,6 @@ void	grid_swap(void);
 void	grid_step(Uint64 now);
 void	grid_resize(size_t w, size_t h);
 void	grid_randomize(int size, int density);
+void	toggle_cell(size_t x, size_t y, Uint64 now);
+void	set_cell(size_t x, size_t y, t_cell state, Uint64 now);
 #endif

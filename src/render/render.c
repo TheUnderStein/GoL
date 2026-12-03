@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 19:07:19 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 22:57:03 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -122,6 +122,16 @@ static float	first_gap(float origin, float cs)
 	return (p + cs - 1);
 }
 
+static size_t	wrap_index(float v, size_t n)
+{
+	long	i;
+
+	i = (long)v % (long)n;
+	if (i < 0)
+		i += n;
+	return ((size_t)i);
+}
+
 static void	draw_gaps(SDL_FRect *r, float cs, int out_w, int out_h)
 {
 	SDL_Renderer	*ren;
@@ -166,6 +176,25 @@ static void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
 		draw_gaps(&r, data->current_cell_size, out_w, out_h);
 }
 
+bool	screen_to_cell(t_event *data, float mx, float my, size_t *cx, size_t *cy)
+{
+	t_grid	*grid;
+	int		out_w;
+	int		out_h;
+	float	ox;
+	float	oy;
+
+	grid = *grid_self();
+	SDL_RenderCoordinatesFromWindow(*get_renderer(), mx, my, &mx, &my);
+	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
+	ox = SDL_floorf((out_w - (float)grid->w * data->current_cell_size) / 2
+					 + wrap_pos(0, data->cam_x, (float)grid->w * data->current_cell_size));
+	oy = SDL_floorf((out_h - (float)grid->h * data->current_cell_size) / 2
+					 + wrap_pos(0, data->cam_y, (float)grid->h * data->current_cell_size));
+	*cx = wrap_index(SDL_floorf((mx - ox) / data->current_cell_size), grid->w);
+	*cy = wrap_index(SDL_floorf((my - oy) / data->current_cell_size), grid->h);
+	return (true);
+}
 
 t_error	render_cells(t_event *data, Uint64 now)
 {
@@ -210,7 +239,7 @@ t_error	render_cells(t_event *data, Uint64 now)
 				if (col == PAL_RAINBOW)
 					col = hue_to_rgb((now / RAINBOW_SPEED
 						+ x * 360 * RAINBOW_CYCLES / grid->w
-						+ y * RAINBOW_CYCLES / grid->h) % 360);
+						+ y * 360 * RAINBOW_CYCLES / grid->h) % 360);
 				texture.row[x] = (Uint32)(255 << 24) | (Uint32)(RED(col) * b) << 16 | (Uint32)(GREEN(col) * b) << 8 | (Uint32)(BLUE(col) * b);
 			}
 			else
