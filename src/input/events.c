@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 01:13:26 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:16:30 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include "render.h"
 #include "error.h"
 #include "life.h"
+#include "event.h"
 
 static Uint32	next_colour(Uint32 current)
 {
@@ -30,22 +31,28 @@ static Uint32	next_colour(Uint32 current)
 	return (palette[(i + 1) % count]);
 }
 
-t_error	event_manager(int *running, int *pause, Uint32 *colour, int *restart)
+t_error	event_manager(t_event *data)
 {
 	SDL_Event	event;
 
 	while (SDL_PollEvent(&event))
 	{
 		if (event.type == SDL_EVENT_QUIT)
-			*running = 0;
+			data->running = false;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)
-			*running = 0;
+			data->running = false;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_SPACE)
-			*pause = !*pause;
+			data->pause = !data->pause;
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_C)
-			*colour = next_colour(*colour);
+			data->colour = next_colour(data->colour);
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_R)
-			*restart = 1;
+			data->restart = true;
+		if (event.type == SDL_EVENT_MOUSE_MOTION
+			&& (event.motion.state & SDL_BUTTON_RMASK))
+		{
+			data->cam_x += event.motion.xrel;
+			data->cam_y += event.motion.yrel;
+		}
 	}
 	return (no_error);
 }
