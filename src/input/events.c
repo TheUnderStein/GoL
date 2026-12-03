@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 13:21:38 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 16:00:03 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,8 @@ static void	toggle_fullscreen(SDL_Window *win)
 t_error	event_manager(t_event *data)
 {
 	SDL_Event	event;
-	
+	int			old;
+
 	while (SDL_PollEvent(&event))
 	{
 		if (event.type == SDL_EVENT_QUIT)
@@ -79,17 +80,34 @@ t_error	event_manager(t_event *data)
 			data->colour = next_colour(data->colour);
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_R)
 			data->restart = true;
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
+			&& !event.key.repeat)
+			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_N)
+			data->next_step = true;
+		if (event.type == SDL_EVENT_MOUSE_WHEEL)
+		{
+			old = data->current_cell_size;
+			if (event.wheel.y > 0 && data->current_cell_size < CELL_MAX)
+			{
+				
+				data->current_cell_size++;
+				data->cam_x *= (float)data->current_cell_size / old;
+				data->cam_y *= (float)data->current_cell_size / old;
+			}
+			else if (event.wheel.y < 0 && data->current_cell_size > CELL_MIN)
+			{
+				data->current_cell_size--;
+				data->cam_x *= (float)data->current_cell_size / old;
+				data->cam_y *= (float)data->current_cell_size / old;
+			}
+		}
 		if (event.type == SDL_EVENT_MOUSE_MOTION
 			&& (event.motion.state & SDL_BUTTON_RMASK))
 		{
 			data->cam_x += event.motion.xrel;
 			data->cam_y += event.motion.yrel;
 		}
-		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
-			&& !event.key.repeat)
-			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
-		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_N)
-			data->next_step = true;
 	}
 	move_camera(data);
 	return (no_error);

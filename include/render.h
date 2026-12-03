@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:56:45 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 16:16:57 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,8 @@
 # define RENDER_H
 
 
-# define CELL			10
+# define CELL_MIN		5
+# define CELL_MAX		40
 # define STEP_MS 		100
 # define FADE_MS 		1000
 # define FADE_START		0.4f

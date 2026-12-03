@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 13:11:23 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:41:05 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -126,12 +126,12 @@ t_error	render_cells(t_event *data, Uint64 now)
 			if (b > 0)
 			{
 				r = (SDL_FRect){
-					(out_w - (float)grid->w * CELL) / 2 + wrap_pos(x * CELL,
-						data->cam_x, (float)grid->w * CELL),
-					(out_h - (float)grid->h * CELL) / 2 + wrap_pos(y * CELL,
-						data->cam_y, (float)grid->h * CELL),
-					CELL - 1,
-					CELL - 1
+					(out_w - (float)grid->w * data->current_cell_size) / 2 + wrap_pos(x * data->current_cell_size,
+						data->cam_x, (float)grid->w * data->current_cell_size),
+					(out_h - (float)grid->h * data->current_cell_size) / 2 + wrap_pos(y * data->current_cell_size,
+						data->cam_y, (float)grid->h * data->current_cell_size),
+					data->current_cell_size - 1,
+					data->current_cell_size - 1
 				};
 				col = data->colour;
 				if (col == PAL_RAINBOW)
