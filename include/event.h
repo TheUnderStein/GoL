@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:15:27 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:29:36 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,8 @@
 # include "error.h"
 # include "dependencies.h"
 
-/*
-** Everything the input can change, shared by main, events and render.
-** cam_x / cam_y: how far the grid has been dragged with the right mouse
-** button, in pixels.
-*/
+# define CAM_SPEED 600
+
 typedef struct s_event_data {
 	bool	running;
 	bool	pause;
