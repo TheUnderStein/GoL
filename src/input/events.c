@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:16:30 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:39:25 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,10 +31,34 @@ static Uint32	next_colour(Uint32 current)
 	return (palette[(i + 1) % count]);
 }
 
+static void move_camera(t_event *data)
+{
+	static Uint64 last = 0;
+	const bool	*keys;
+	Uint64		now;
+	float		step;
+
+	now = SDL_GetTicks();
+	if (!last)
+		last = now;
+	step = CAM_SPEED * (now - last) / 1000.0f;
+	last = now;
+	keys = SDL_GetKeyboardState(NULL);
+	if (keys[SDL_SCANCODE_W])
+		data->cam_y += step;
+	if (keys[SDL_SCANCODE_S])
+		data->cam_y -= step;
+	if (keys[SDL_SCANCODE_A])
+		data->cam_x += step;
+	if (keys[SDL_SCANCODE_D])
+		data->cam_x -= step;
+
+}
+
 t_error	event_manager(t_event *data)
 {
 	SDL_Event	event;
-
+	
 	while (SDL_PollEvent(&event))
 	{
 		if (event.type == SDL_EVENT_QUIT)
@@ -53,6 +77,8 @@ t_error	event_manager(t_event *data)
 			data->cam_x += event.motion.xrel;
 			data->cam_y += event.motion.yrel;
 		}
+		
 	}
+	move_camera(data);
 	return (no_error);
 }
