@@ -6,89 +6,73 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/01 01:09:47 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:00:58 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "gc.h"
 #include "error.h"
 
-static t_arena	*gc_self(void)
+static t_ArenaNode	**gc_head(void)
 {
-	static t_arena	storage = (t_arena){
-		.head = NULL,
-		.new_capacity = 4096
-	};
+	static t_ArenaNode	*storage = NULL;
+
 	return (&storage);
 }
 
-static void	*node_alloc(void)
+static t_ArenaNode *node_alloc(size_t capacity)
 {
-	unsigned char	*block;
 	t_ArenaNode		*node;
-	t_arena			*self;
 
-	self = gc_self();
 	node = malloc(sizeof(t_ArenaNode));
-	block = malloc(self->new_capacity * sizeof(*block));
-	if (!node || !block)
- 		return (free(node), free(block), NULL);
-	*node = (t_ArenaNode){
-		.prev = NULL,
-		.used = 0,
-		.capacity = self->new_capacity,
-		.block = (unsigned char *)block
-	};
+	if (!node)
+		return (NULL);
+	node->block = malloc(capacity * sizeof(*node->block));
+	if (!node->block)
+ 		return (free(node), NULL);
+	node->prev = *gc_head();
+	node->used = 0;
+	node->capacity = capacity;
+	memset(node->block, 0, capacity);
+	*gc_head() = node;
 	return (node);
-}
-
-static t_error	gc_register(t_ArenaNode *node)
-{
-	t_arena *arena;
-
-	arena = gc_self();
-	node->prev = arena->head;
-	arena->head = node;
-	arena->new_capacity *= 2;
-	return (no_error);
 }
 
 void	*gc_alloc(size_t size)
 {
 	t_ArenaNode	*node;
-	t_arena	*arena;
 
 	size = (size + GC_ALIGN - 1) & ~(size_t)(GC_ALIGN - 1);
-	arena = gc_self();
-	if (!arena->head || size > (arena->head->capacity - arena->head->used))
+	node = *gc_head();
+
+	while (node && node->capacity - node->used < size)
+		node = node->prev;
+	if (!node)
 	{
-		while (arena->new_capacity < size)
-			arena->new_capacity *= 2;
-		node = node_alloc();
+		if (size > GC_BLOCK_SIZE)
+			node = node_alloc(size);
+		else
+			node = node_alloc(GC_BLOCK_SIZE);
 		if (!node)
 			return (NULL);
-		memset((void *)node->block, 0, arena->new_capacity);
-		gc_register(node);
-		node->used += size;
-		return ((void *)&node->block[node->used - size]);
 	}
-	arena->head->used += size;
-	return ((void *)&arena->head->block[arena->head->used - size]);
+	node->used += size;
+	return (&node->block[node->used - size]);
 }
 
 t_error	gc_cleanup(void)
 {
-	t_ArenaNode	*arena;
+	t_ArenaNode	*head;
 	t_ArenaNode	*tmp;
 
-	arena = gc_self()->head;
-	while (arena)
+	head = *gc_head();
+	while (head)
 	{
-		tmp = arena->prev;
-		free(arena->block);
-		free(arena);
-		arena = tmp;
+		tmp = head->prev;
+		free(head->block);
+		free(head);
+		head = tmp;
 	}
-	gc_self()->head = NULL;
+	*gc_head() = NULL;
 	return (no_error);
 }
