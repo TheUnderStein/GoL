@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:46:01 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:56:58 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,7 +135,8 @@ t_error	render_cells(t_event *data, Uint64 now)
 				col = data->colour;
 				if (col == PAL_RAINBOW)
 					col = hue_to_rgb((now / RAINBOW_SPEED
-						+ (x + y) * RAINBOW_SPREAD) % 360);
+						+ x * 360 * RAINBOW_CYCLES / grid->w
+						+ y * RAINBOW_CYCLES / grid->h) % 360);
 				SDL_SetRenderDrawColor(ren, RED(col) * b,
 					GREEN(col) * b,BLUE(col) * b, 255);
 				SDL_RenderFillRect(ren, &r);
