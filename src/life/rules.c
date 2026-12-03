@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 00:31:33 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 09:51:40 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,8 +17,8 @@ static int	is_alive(size_t x, size_t y)
 	t_grid	*grid;
 
 	grid = *grid_self();
-	if (x >= grid->w || y >= grid->h)
-		return (0);
+	x = (x + grid->w) % grid->w;
+	y = (y + grid->h) % grid->h;
 	return (*cell(x, y) == ALIVE);
 }
 
