@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:49:50 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:21:38 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,13 +44,13 @@ static void move_camera(t_event *data)
 	step = CAM_SPEED * (now - last) / 1000.0f;
 	last = now;
 	keys = SDL_GetKeyboardState(NULL);
-	if (keys[SDL_SCANCODE_W])
+	if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])
 		data->cam_y += step;
-	if (keys[SDL_SCANCODE_S])
+	if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])
 		data->cam_y -= step;
-	if (keys[SDL_SCANCODE_A])
+	if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])
 		data->cam_x += step;
-	if (keys[SDL_SCANCODE_D])
+	if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT])
 		data->cam_x -= step;
 
 }
@@ -88,7 +88,8 @@ t_error	event_manager(t_event *data)
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
 			&& !event.key.repeat)
 			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
-		
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_N)
+			data->next_step = true;
 	}
 	move_camera(data);
 	return (no_error);

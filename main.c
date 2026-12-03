@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:15:06 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:27:29 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,7 @@ int	main(int argc, char **argv)
 			.running = true,
 			.pause = true,
 			.restart = false,
+			.next_step = false,
 			.colour = PAL_WHITE,
 			.cam_x = 0,
 			.cam_y = 0
@@ -58,6 +59,12 @@ int	main(int argc, char **argv)
 				grid_randomize(size, density);
 				last_step = now;
 				event_data.restart = false;
+			}
+			if (event_data.pause && event_data.next_step && (SDL_GetTicks() - last_step >= STEP_MS))
+			{
+				grid_step(now);
+				last_step = now;
+				event_data.next_step = false;
 			}
 			if (!event_data.pause)
 			{

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   event.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:29:36 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:20:32 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@ typedef struct s_event_data {
 	bool	running;
 	bool	pause;
 	bool	restart;
+	bool	next_step;
 	Uint32	colour;
 	float	cam_x;
 	float	cam_y;
