@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gc_arena.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:00:58 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 19:51:16 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,11 +24,14 @@ static t_ArenaNode *node_alloc(size_t capacity)
 {
 	t_ArenaNode		*node;
 
+	// node = mmap(NULL, sizeof(t_ArenaNode), PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	node = malloc(sizeof(t_ArenaNode));
 	if (!node)
 		return (NULL);
+	// node->block = mmap(NULL, capacity * sizeof(*node->block), PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	node->block = malloc(capacity * sizeof(*node->block));
 	if (!node->block)
+ 		// return (munmap(node, sizeof(t_ArenaNode)), NULL);
  		return (free(node), NULL);
 	node->prev = *gc_head();
 	node->used = 0;
@@ -36,6 +39,26 @@ static t_ArenaNode *node_alloc(size_t capacity)
 	memset(node->block, 0, capacity);
 	*gc_head() = node;
 	return (node);
+}
+
+t_error	gc_cleanup(void)
+{
+	t_ArenaNode	*head;
+	t_ArenaNode	*tmp;
+
+	head = *gc_head();
+	while (head)
+	{
+		tmp = head->prev;
+		// FOR unmap
+		// munmap(head->block, head->capacity * sizeof(*head->block));
+		// munmap(head, sizeof(t_ArenaNode));
+		free(head->block);
+		free(head);
+		head = tmp;
+	}
+	*gc_head() = NULL;
+	return (no_error);
 }
 
 void	*gc_alloc(size_t size)
@@ -60,19 +83,4 @@ void	*gc_alloc(size_t size)
 	return (&node->block[node->used - size]);
 }
 
-t_error	gc_cleanup(void)
-{
-	t_ArenaNode	*head;
-	t_ArenaNode	*tmp;
 
-	head = *gc_head();
-	while (head)
-	{
-		tmp = head->prev;
-		free(head->block);
-		free(head);
-		head = tmp;
-	}
-	*gc_head() = NULL;
-	return (no_error);
-}
