@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 01:06:26 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:15:06 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,15 +21,12 @@
 
 int	main(int argc, char **argv)
 {
-	int 	running;
-	int		restart;
-	int		pause;
+	t_event	event_data;
 	t_data	test;
 	Uint64	last_step;
 	Uint64	now;
 	size_t	size;
 	size_t	density;
-	Uint32  colour;
 
 	if (argc == 3)
 	{
@@ -38,27 +35,31 @@ int	main(int argc, char **argv)
 		test.ratio = 1.0;
 		if (SDL_init(&test))
 			return (1);
-		running = 1;
-		restart = 0;
-		pause = 1;
+		event_data = (t_event){
+			.running = true,
+			.pause = true,
+			.restart = false,
+			.colour = PAL_WHITE,
+			.cam_x = 0,
+			.cam_y = 0
+		};
 		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
 			return (1);
 		srand(time(NULL));
 		grid_randomize(size, density);
-		colour = PAL_WHITE;
 		last_step = SDL_GetTicks();
-		while (running)
+		while (event_data.running)
 		{
 			now = SDL_GetTicks();
-			event_manager(&running, &pause, &colour, &restart);
-			if (restart)
+			event_manager(&event_data);
+			if (event_data.restart)
 			{
 				grid_clear();
 				grid_randomize(size, density);
 				last_step = now;
-				restart = 0;
+				event_data.restart = false;
 			}
-			if (!pause)
+			if (!event_data.pause)
 			{
 				if (SDL_GetTicks() - last_step >= STEP_MS)
 				{
@@ -67,7 +68,7 @@ int	main(int argc, char **argv)
 				}
 			}
 			set_background();
-			render_cells(&colour, now);
+			render_cells(&event_data, now);
 		}
 	}
 	return (render_cleanup(),gc_cleanup(), 0);

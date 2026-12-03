@@ -72,6 +72,18 @@ static Uint32	hue_to_rgb(int h)
 	return (255 << 16 | (255 - x));
 }
 
+/*
+** Position of a cell along one axis, moved by the camera and wrapped
+** around the grid's size in pixels, since the grid has no edges.
+*/
+static float	wrap_pos(float pos, float cam, float size)
+{
+	pos = SDL_fmodf(pos + cam, size);
+	if (pos < 0)
+		pos += size;
+	return (pos);
+}
+
 t_error	set_background(void)
 {
 	if (!SDL_SetRenderDrawColor(*get_renderer(), 0, 0, 0, 255)
@@ -81,7 +93,7 @@ t_error	set_background(void)
 }
 
 
-t_error	render_cells(Uint32 *colour, Uint64 now)
+t_error	render_cells(t_event *data, Uint64 now)
 {
 	t_grid			*grid;
 	SDL_Renderer	*ren;
@@ -113,12 +125,14 @@ t_error	render_cells(Uint32 *colour, Uint64 now)
 			if (b > 0)
 			{
 				r = (SDL_FRect){
-					(out_w - (float)grid->w * CELL) / 2 + x * CELL,
-					(out_h - (float)grid->h * CELL) / 2 + y * CELL,
+					(out_w - (float)grid->w * CELL) / 2 + wrap_pos(x * CELL,
+						data->cam_x, (float)grid->w * CELL),
+					(out_h - (float)grid->h * CELL) / 2 + wrap_pos(y * CELL,
+						data->cam_y, (float)grid->h * CELL),
 					CELL - 1,
 					CELL - 1
 				};
-				col = *colour;
+				col = data->colour;
 				if (col == PAL_RAINBOW)
 					col = hue_to_rgb((now / RAINBOW_SPEED
 						+ (x + y) * RAINBOW_SPREAD) % 360);

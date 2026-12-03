@@ -21,6 +21,7 @@
 
 # include "error.h"
 # include "parser.h"
+# include "event.h"
 
 typedef enum e_render_type {
 	WINDOW,
@@ -54,7 +55,7 @@ typedef enum e_render_type {
 # define GREEN(c)		(((c) >> 8) & 0xFF)
 # define BLUE(c)		((c) & 0xFF)
 
-t_error	render_cells(Uint32 *colour, Uint64 now);
+t_error	render_cells(t_event *data, Uint64 now);
 void	render_cleanup(void);
 t_error	SDL_init(t_data *data);
 t_error	set_background(void);
