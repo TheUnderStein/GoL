@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:33 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 11:39:25 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:49:50 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,6 +55,14 @@ static void move_camera(t_event *data)
 
 }
 
+static void	toggle_fullscreen(SDL_Window *win)
+{
+	if (!win)
+		return ;
+	SDL_SetWindowFullscreen(win,
+		!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+}
+
 t_error	event_manager(t_event *data)
 {
 	SDL_Event	event;
@@ -77,6 +85,9 @@ t_error	event_manager(t_event *data)
 			data->cam_x += event.motion.xrel;
 			data->cam_y += event.motion.yrel;
 		}
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
+			&& !event.key.repeat)
+			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
 		
 	}
 	move_camera(data);
