@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   life.h                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 00:31:20 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 16:05:10 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,9 +28,9 @@ typedef struct s_grid {
 	size_t			h;
 	size_t			stride;
 	size_t			max_h;    
+	Uint64			*died_at;
 	t_cell			*cells;
 	t_cell			*next;
-	Uint64			*died_at;
 }	t_grid;
 
 t_error	grid_init(size_t w, size_t h);

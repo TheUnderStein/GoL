@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 13:27:29 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:40:18 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,11 +40,12 @@ int	main(int argc, char **argv)
 			.pause = true,
 			.restart = false,
 			.next_step = false,
+			.current_cell_size = CELL_MIN,
 			.colour = PAL_WHITE,
 			.cam_x = 0,
 			.cam_y = 0
 		};
-		if (grid_init(test.width / CELL, test.height / CELL) != no_error)
+		if (grid_init(test.width / CELL_MIN, test.height / CELL_MIN) != no_error)
 			return (1);
 		srand(time(NULL));
 		grid_randomize(size, density);
