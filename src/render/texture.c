@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   texture.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:36:07 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ static void	fill_row(t_event *data, Uint32 *row, size_t y, Uint64 now)
 		col = data->colour;
 		if (b > 0 && col == PAL_RAINBOW)
 			col = rainbow(grid, x, y, now);
+		if (b > 0 && col == PAL_ACTIVITY)
+			col = activity(x, y);
 		row[x] = shade(col, b);
 		x++;
 	}

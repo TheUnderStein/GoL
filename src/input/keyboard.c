@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   keyboard.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:38:01 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,9 @@
 */
 static Uint32	next_colour(Uint32 current)
 {
-	static const Uint32	palette[] = {PAL_WHITE, PAL_RED, PAL_ORANGE,
+	static const Uint32	palette[] = {PAL_RAINBOW, PAL_ACTIVITY, PAL_WHITE, PAL_RED, PAL_ORANGE,
 		PAL_YELLOW, PAL_GREEN, PAL_CYAN, PAL_BLUE,
-		PAL_PURPLE, PAL_PINK, PAL_RAINBOW};
+		PAL_PURPLE, PAL_PINK};
 	size_t				count;
 	size_t				i;
 
