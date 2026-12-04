@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:21:19 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 22:57:03 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 00:36:53 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,11 +51,24 @@ t_error texture_init(size_t w, size_t h)
 	return (no_error);
 }
 
+static void	set_icon(void)
+{
+	SDL_Surface	*icon;
+	char		path[1024];
+
+	SDL_snprintf(path, sizeof(path), "%sGoL.png", SDL_GetBasePath());
+	icon = SDL_LoadPNG(path);
+	if (!icon)
+		return ;
+	SDL_SetWindowIcon(*get_window(), icon);
+	SDL_DestroySurface(icon);
+}
+
 t_error	SDL_init(t_data *data)
 {
 	SDL_DisplayID			id;
 	const SDL_DisplayMode	*mode;
-	
+
 	SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0");
 	if (!SDL_Init(SDL_INIT_VIDEO))
 		return (init_error);
@@ -71,6 +84,7 @@ t_error	SDL_init(t_data *data)
 		SDL_WINDOW_RESIZABLE, get_window(), get_renderer()))
 		return (SDL_Log("%s", SDL_GetError()), init_error);
 	SDL_SetRenderVSync(*get_renderer(), 1);
+	set_icon();
 	return (no_error);
 }
 
