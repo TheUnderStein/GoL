@@ -10,7 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-/* counts chars up to the terminating '\0' */
 int	ft_strlen(char	*str)
 {
 	int	i;

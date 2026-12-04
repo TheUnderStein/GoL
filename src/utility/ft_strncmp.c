@@ -12,7 +12,6 @@
 
 #include "../../include/utility.h"
 
-/* returns the difference of the first mismatching chars, as unsigned */
 int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {
 	size_t	i;
