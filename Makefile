@@ -29,11 +29,26 @@ INCLUDES	= -Iinclude -I$(SDL_PREFIX)/include
 LDFLAGS		= -L$(SDL_PREFIX)/lib -Wl,-rpath,$(SDL_PREFIX)/lib
 LDLIBS		= -lSDL3
 
+# ---- Icon (macOS only) ---------------------------------------------------- #
+# Finder custom icon for the executable. It lives in the file's extended
+# attributes, so it has to be put back after every link.
+ICON		= GoL.png
+UNAME		:= $(shell uname)
+ifeq ($(UNAME), Darwin)
+SET_ICON	= osascript -l JavaScript -e 'ObjC.import("AppKit"); \
+	$$.NSWorkspace.sharedWorkspace.setIconForFileOptions( \
+	$$.NSImage.alloc.initWithContentsOfFile("$(CURDIR)/$(ICON)"), \
+	"$(CURDIR)/$(NAME)", 0)' > /dev/null
+else
+SET_ICON	= true
+endif
+
 # ---- Rules ---------------------------------------------------------------- #
 all: $(NAME)
 
 $(NAME): $(SDL_LIB) $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LDLIBS) -o $@
+	@$(SET_ICON)
 
 $(OBJ_DIR)/%.o: %.c | $(SDL_LIB)
 	@mkdir -p $(dir $@)
