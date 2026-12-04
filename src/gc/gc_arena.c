@@ -13,6 +13,10 @@
 #include "gc.h"
 #include "error.h"
 
+/*
+** Holds the arena's list of blocks. Returns the address of the pointer to the
+** newest block, so it can be read and replaced.
+*/
 static t_ArenaNode	**gc_head(void)
 {
 	static t_ArenaNode	*storage = NULL;
@@ -20,6 +24,10 @@ static t_ArenaNode	**gc_head(void)
 	return (&storage);
 }
 
+/*
+** Creates a block of capacity bytes, zeroed, and puts it at the head of the
+** list. Returns it, or NULL if an allocation fails.
+*/
 static t_ArenaNode *node_alloc(size_t capacity)
 {
 	t_ArenaNode		*node;
@@ -41,6 +49,10 @@ static t_ArenaNode *node_alloc(size_t capacity)
 	return (node);
 }
 
+/*
+** Frees every block and its node, then empties the list. Every pointer returned
+** by gc_alloc becomes invalid.
+*/
 t_error	gc_cleanup(void)
 {
 	t_ArenaNode	*head;
@@ -61,6 +73,13 @@ t_error	gc_cleanup(void)
 	return (no_error);
 }
 
+/*
+** Returns size bytes of zeroed memory, size being rounded up to a multiple of
+** GC_ALIGN. Looks for a block with enough room left first; if there is none,
+** creates a GC_BLOCK_SIZE block, or one exactly size bytes long when that's too
+** small. Memory is never freed one allocation at a time: gc_cleanup frees
+** everything at once. Returns NULL on failure.
+*/
 void	*gc_alloc(size_t size)
 {
 	t_ArenaNode	*node;

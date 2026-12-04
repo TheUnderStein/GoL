@@ -9,9 +9,18 @@ SRCS		= \
 				main.c \
 				src/gc/gc_arena.c \
 				src/life/grid.c \
+				src/life/grid_edit.c \
 				src/life/rules.c \
-				src/render/render.c \
+				src/life/randomize.c \
+				src/render/context.c \
+				src/render/window.c \
+				src/render/colour.c \
+				src/render/texture.c \
+				src/render/draw.c \
+				src/render/camera.c \
 				src/input/events.c \
+				src/input/keyboard.c \
+				src/input/mouse.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)

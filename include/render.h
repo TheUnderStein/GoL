@@ -24,6 +24,7 @@
 # include "error.h"
 # include "parser.h"
 # include "event.h"
+# include "life.h"
 
 typedef enum e_render_type {
 	WINDOW,
@@ -64,12 +65,47 @@ typedef struct s_pixels {
 # define GREEN(c)		(((c) >> 8) & 0xFF)
 # define BLUE(c)		((c) & 0xFF)
 
-t_error		render_cells(t_event *data, Uint64 now);
-bool		screen_to_cell(t_event *data, float mx, float my,
-			size_t *cx, size_t *cy);
-void		render_cleanup(void);
-t_error		SDL_init(t_data *data);
-t_error		texture_init(size_t w, size_t h);
-t_error		set_background(void);
+/* Address of the pointer to the SDL window. */
+SDL_Window		**get_window(void);
+
+/* Address of the pointer to the SDL renderer. */
+SDL_Renderer	**get_renderer(void);
+
+/* Address of the pointer to the texture of the cells. */
+SDL_Texture		**get_texture(void);
+
+/* Destroys the texture, renderer and window, quits SDL. */
+void			render_cleanup(void);
+
+/* Opens the window and renderer; stores the screen size. */
+t_error			SDL_init(t_data *data);
+
+/* Creates the w x h texture, one pixel per cell. */
+t_error			texture_init(size_t w, size_t h);
+
+/* Rainbow colour of cell (x, y) at time now. */
+Uint32			rainbow(t_grid *grid, size_t x, size_t y, Uint64 now);
+
+/* Brightness of cell i, from 0 to 1, fading after death. */
+float			cell_brightness(t_grid *grid, size_t i, Uint64 now);
+
+/* Pixel of colour col at brightness b (0 to 1). */
+Uint32			shade(Uint32 col, float b);
+
+/* Draws and shows one frame of the grid. */
+t_error			render_cells(t_event *data, Uint64 now);
+
+/* Clears the frame to grey. */
+t_error			set_background(void);
+
+/* Draws the wrapping grid at the camera's position and zoom. */
+void			draw_texture(t_event *data, t_grid *grid, int out_w, int out_h);
+
+/* pos moved by cam, wrapped into [0, size). */
+float			wrap_pos(float pos, float cam, float size);
+
+/* Grid cell under a window position; always true. */
+bool			screen_to_cell(t_event *data, float mx, float my,
+					size_t *cx, size_t *cy);
 
 #endif

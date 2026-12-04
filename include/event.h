@@ -30,6 +30,22 @@ typedef struct s_event_data {
 	float	cam_y;
 }	t_event;
 
+/* Handles every pending event, then pans with held keys. */
 t_error	event_manager(t_event *data);
+
+/* Reacts to one key press (Esc, Space, C, R, N, T, F, E). */
+void	handle_key(t_event *data, SDL_Event *event);
+
+/* Pans the camera with W A S D or the arrow keys. */
+void	move_camera(t_event *data);
+
+/* While paused, draws or erases cells under the left button. */
+void	paint(t_event *data, SDL_Event *event);
+
+/* Zooms in or out by one pixel per wheel step. */
+void	zoom(t_event *data, float wheel);
+
+/* Moves the camera while the right button is held. */
+void	drag_camera(t_event *data, SDL_Event *event);
 
 #endif
