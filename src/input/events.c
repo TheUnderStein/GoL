@@ -112,6 +112,9 @@ t_error	event_manager(t_event *data)
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F
 			&& !event.key.repeat)
 			toggle_fullscreen(SDL_GetWindowFromEvent(&event));
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_E
+			&& !event.key.repeat)
+			grid_clear();
 		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_N)
 			data->next_step = true;
 		paint(data, &event);
