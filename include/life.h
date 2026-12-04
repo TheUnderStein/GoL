@@ -33,14 +33,33 @@ typedef struct s_grid {
 	t_cell			*next;
 }	t_grid;
 
+/* Allocates the w x h grid; every cell starts dead. */
 t_error	grid_init(size_t w, size_t h);
+
+/* Pointer to the cell at (x, y), without bounds check. */
 t_cell	*cell(size_t x, size_t y);
+
+/* Address of the pointer to the program's single grid. */
 t_grid	**grid_self(void);
+
+/* Kills every cell at once, without fading. */
 void	grid_clear(void);
+
+/* Makes the next generation the current one. */
 void	grid_swap(void);
+
+/* Computes one generation; cells that die fade from now. */
 void	grid_step(Uint64 now);
+
+/* Changes the used grid size, capped at the allocated size. */
 void	grid_resize(size_t w, size_t h);
+
+/* Fills a centred size x size square, density% alive. */
 void	grid_randomize(int size, int density);
+
+/* Flips the cell at (x, y) between alive and dead. */
 void	toggle_cell(size_t x, size_t y, Uint64 now);
+
+/* Sets the cell at (x, y) to state; a killed cell fades out. */
 void	set_cell(size_t x, size_t y, t_cell state, Uint64 now);
 #endif

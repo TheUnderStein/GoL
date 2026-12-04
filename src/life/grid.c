@@ -14,6 +14,10 @@
 #include "gc.h"
 
 
+/*
+** Holds the program's single grid. Returns the address of the pointer to it, so
+** grid_init can set it and every other function can read it.
+*/
 t_grid **grid_self(void)
 {
 	static t_grid	*grid = NULL;
@@ -21,6 +25,10 @@ t_grid **grid_self(void)
 	return (&grid);
 }
 
+/*
+** Returns a pointer to the cell at (x, y) in the current generation. There is
+** no bounds check: x and y must be inside the grid.
+*/
 t_cell *cell(size_t x, size_t y)
 {
 	t_grid	*grid;
@@ -29,6 +37,11 @@ t_cell *cell(size_t x, size_t y)
 	return (&grid->cells[y * grid->stride + x]);
 }
 
+/*
+** Allocates the w x h grid and its three arrays: the current generation, the
+** next one, and the time each cell died (for the fade). Every cell starts dead.
+** Returns alloc_error if an allocation fails.
+*/
 t_error	grid_init(size_t w, size_t h)
 {
 	t_grid	*grid;
@@ -52,6 +65,10 @@ t_error	grid_init(size_t w, size_t h)
 	return (no_error);
 }
 
+/*
+** Makes the next generation the current one by swapping the two arrays'
+** pointers, without copying anything.
+*/
 void	grid_swap(void)
 {
 	t_grid	*grid;
@@ -63,21 +80,10 @@ void	grid_swap(void)
 	grid->next = tmp;
 }
 
-void	grid_resize(size_t w, size_t h)
-{
-	t_grid	*grid;
-
-	grid = *grid_self();
-	if (w > grid->stride)
-		w = grid->stride;
-
-	if (h > grid->max_h)
-		h = grid->max_h;
-
-	grid->w = w;
-	grid->h = h;
-}
-
+/*
+** Kills every cell and clears every death time, so the grid becomes empty at
+** once, without fading.
+*/
 void	grid_clear(void)
 {
 	t_grid *grid;
@@ -86,36 +92,4 @@ void	grid_clear(void)
 	memset(grid->cells, 0, grid->stride * grid->max_h);
 	memset(grid->died_at, 0,
 		grid->stride * grid->max_h * sizeof(*grid->died_at));
-}
-
-void	toggle_cell(size_t x, size_t y, Uint64 now)
-{
-	t_grid	*grid;
-	size_t	i;
-
-	grid = *grid_self();
-	if (x >= grid->w || y >= grid->h)
-		return ;
-	i = y * grid->stride + x;
-	if (grid->cells[i] == ALIVE)
-	{
-		grid->cells[i] = DEAD;
-		grid->died_at[i] = now;
-	}
-	else
-		grid->cells[i] = ALIVE;
-}
-
-void	set_cell(size_t x, size_t y, t_cell state, Uint64 now)
-{
-	t_grid	*grid;
-	size_t	i;
-
-	grid = *grid_self();
-	if (x >= grid->w || y >= grid->h)
-		return ;
-	i = y * grid->stride + x;
-	if (state == DEAD && grid->cells[i] == ALIVE)
-		grid->died_at[i] = now;
-	grid->cells[i] = state;
 }

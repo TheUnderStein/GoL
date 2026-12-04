@@ -12,6 +12,11 @@
 
 #include "../../include/utility.h"
 
+/*
+** Compares at most n characters of s1 and s2, like strncmp: returns the
+** difference between the first two characters that differ, compared as unsigned
+** chars, or 0 if there's none. Neither string may be NULL.
+*/
 int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {
 	size_t	i;

@@ -27,7 +27,10 @@ typedef struct s_ArenaNode {
 }	t_ArenaNode;
 
 
+/* Frees every allocation made with gc_alloc at once. */
 t_error	gc_cleanup(void);
+
+/* Returns size bytes of zeroed, 16-byte aligned arena memory. */
 void	*gc_alloc(size_t size);
 
 #endif

@@ -17,7 +17,8 @@ typedef struct s_data {
 	int		width;
 	int		height;
 	float	ratio;
-	
+	int		size;
+	int		density;
 } t_data;
 
 #endif 
