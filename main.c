@@ -20,8 +20,8 @@
 
 /*
 ** Returns the input state the game starts with: running, paused, in draw mode,
-** zoomed fully out (CELL_MIN pixels per cell), white cells and the camera at
-** the centre of the grid.
+** zoomed fully out (CELL_MIN pixels per cell), white cells, grey grid lines
+** and the camera at the centre of the grid.
 */
 static t_event	event_init(void)
 {
@@ -31,6 +31,7 @@ static t_event	event_init(void)
 		.restart = false,
 		.next_step = false,
 		.erase = false,
+		.dark_gaps = false,
 		.current_cell_size = CELL_MIN,
 		.colour = PAL_WHITE,
 		.cam_x = 0,

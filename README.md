@@ -81,6 +81,7 @@ The game starts in draw mode. Moving the mouse very fast can skip cells.
 | Right click + drag            | drag the grid around                       |
 | Mouse wheel                   | zoom in / out (cells from 2 to 50 pixels)  |
 | `F`                           | toggle fullscreen                          |
+| `G`                           | grid lines: dark grey / black              |
 | `C`                           | next colour: white, red, orange, yellow, green, cyan, blue, purple, pink, rainbow |
 
 `W` `A` `S` `D` are read by position on the keyboard, so on an AZERTY
@@ -100,8 +101,8 @@ keyboard they are `Z` `Q` `S` `D`.
 - **Trails**: a cell that dies doesn't vanish at once. It starts at 40% of
   its brightness and fades out over 1.5 seconds. Fading cells count as dead
   for the rules. Cells you erase fade the same way.
-- **Grid lines**: from a zoom of 5 pixels per cell, thin black lines
-  separate the cells.
+- **Grid lines**: from a zoom of 5 pixels per cell, thin lines separate
+  the cells. They start dark grey; `G` switches them to black and back.
 - **Rainbow**: the colour flows across the grid over time. The gradient
   fits the grid exactly, so there's no visible seam where it wraps.
 - **Speed**: while playing, at most one generation per frame (the window
