@@ -40,16 +40,23 @@ static float	first_gap(float origin, float cs)
 }
 
 /*
-** Draws 1-pixel black lines between the cells across the whole window, every cs
-** pixels, lined up with the grid drawn at r.
+** Draws 1-pixel lines between the cells across the whole window, every cell
+** size, lined up with the grid drawn at r. The lines are grey (GAP_GREY), or
+** black when dark_gaps is on (toggled with G).
 */
-static void	draw_gaps(SDL_FRect *r, float cs, int out_w, int out_h)
+static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 {
 	SDL_Renderer	*ren;
 	SDL_FRect		line;
+	Uint8			grey;
+	float			cs;
 
 	ren = *get_renderer();
-	SDL_SetRenderDrawColor(ren, 40, 40, 40, 255);
+	cs = data->current_cell_size;
+	grey = GAP_GREY;
+	if (data->dark_gaps)
+		grey = 0;
+	SDL_SetRenderDrawColor(ren, grey, grey, grey, 255);
 	line = (SDL_FRect){first_gap(r->x, cs), 0, 1, out_h};
 	while (line.x < out_w)
 	{
@@ -90,5 +97,5 @@ void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
 	r.x += r.w;
 	SDL_RenderTexture(ren, tex, NULL, &r);
 	if (data->current_cell_size >= GAP_MIN)
-		draw_gaps(&r, data->current_cell_size, out_w, out_h);
+		draw_gaps(data, &r, out_w, out_h);
 }

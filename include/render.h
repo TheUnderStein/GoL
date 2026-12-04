@@ -20,6 +20,7 @@
 # define FADE_MS 		1500
 # define FADE_START		0.4f
 # define GAP_MIN		5
+# define GAP_GREY		40
 
 # include "error.h"
 # include "parser.h"

@@ -24,6 +24,7 @@ typedef struct s_event_data {
 	bool	restart;
 	bool	next_step;
     bool    erase;
+	bool	dark_gaps;
 	int		current_cell_size;
 	Uint32	colour;
 	float	cam_x;
@@ -33,7 +34,7 @@ typedef struct s_event_data {
 /* Handles every pending event, then pans with held keys. */
 t_error	event_manager(t_event *data);
 
-/* Reacts to one key press (Esc, Space, C, R, N, T, F, E). */
+/* Reacts to one key press (Esc, Space, C, R, N, T, F, E, G). */
 void	handle_key(t_event *data, SDL_Event *event);
 
 /* Pans the camera with W A S D or the arrow keys. */

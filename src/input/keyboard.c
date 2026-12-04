@@ -45,8 +45,9 @@ static void	toggle_fullscreen(SDL_Window *win)
 /*
 ** Reacts to a key press: Esc quits, Space plays or pauses, C picks the next
 ** colour, R restarts, N advances one generation, T switches between draw and
-** erase mode, F toggles fullscreen and E clears the grid. T, F and E ignore
-** auto-repeat when the key is held. Events that aren't key presses are ignored.
+** erase mode, F toggles fullscreen, E clears the grid and G switches the grid
+** lines between grey and black. T, F, E and G ignore auto-repeat when the key
+** is held. Events that aren't key presses are ignored.
 */
 void	handle_key(t_event *data, SDL_Event *event)
 {
@@ -73,6 +74,8 @@ void	handle_key(t_event *data, SDL_Event *event)
 		toggle_fullscreen(SDL_GetWindowFromEvent(event));
 	else if (key == SDLK_E)
 		grid_clear();
+	else if (key == SDLK_G)
+		data->dark_gaps = !data->dark_gaps;
 }
 
 /*
