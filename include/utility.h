@@ -16,13 +16,8 @@
 
 typedef struct timeval	t_time;
 
-/* length of the non-NULL string str */
 int				ft_strlen(char *str);
 
-/*
-** compares at most n chars of the non-NULL strings s1 and s2, as strncmp:
-** < 0, 0 or > 0 when s1 sorts before, equal to or after s2.
-*/
 int				ft_strncmp(const char *s1, const char *s2, size_t n);
 
 #endif

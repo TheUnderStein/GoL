@@ -88,10 +88,6 @@ void	grid_clear(void)
 		grid->stride * grid->max_h * sizeof(*grid->died_at));
 }
 
-/*
-** Flips the cell at (x, y). A killed cell fades out like a natural death,
-** a revived one shows at full brightness straight away.
-*/
 void	toggle_cell(size_t x, size_t y, Uint64 now)
 {
 	t_grid	*grid;
@@ -110,10 +106,6 @@ void	toggle_cell(size_t x, size_t y, Uint64 now)
 		grid->cells[i] = ALIVE;
 }
 
-/*
-** Forces the cell at (x, y) to state. Only a cell that was alive starts
-** fading, so erasing over dead cells doesn't restart their fade.
-*/
 void	set_cell(size_t x, size_t y, t_cell state, Uint64 now)
 {
 	t_grid	*grid;

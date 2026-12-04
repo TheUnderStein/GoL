@@ -46,8 +46,6 @@ t_error texture_init(size_t w, size_t h)
 		return (init_error);
 	if (!SDL_SetTextureScaleMode(*get_texture(), SDL_SCALEMODE_NEAREST))
 		return (render_error);
-	// if (!SDL_SetTextureBlendMode(*get_texture(), SDL_BLENDMODE_BLEND))
-		// return (render_error);
 	return (no_error);
 }
 
@@ -106,10 +104,6 @@ static Uint32	hue_to_rgb(int h)
 	return (255 << 16 | (255 - x));
 }
 
-/*
-** Position of a cell along one axis, moved by the camera and wrapped
-** around the grid's size in pixels, since the grid has no edges.
-*/
 static float	wrap_pos(float pos, float cam, float size)
 {
 	pos = SDL_fmodf(pos + cam, size);
@@ -240,7 +234,6 @@ t_error	render_cells(t_event *data, Uint64 now)
 			if (grid->cells[i] == ALIVE)
 				b = 1.0f;
 			else if (grid->died_at[i] && now - grid->died_at[i] < FADE_MS)
-				// b = 0.0f;
 				b = FADE_START * (1 - (now - grid->died_at[i]) / (float)FADE_MS);
 			else
 			{
