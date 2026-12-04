@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 16:32:34 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ static void	draw_gaps(SDL_FRect *r, float cs, int out_w, int out_h)
 	SDL_FRect		line;
 
 	ren = *get_renderer();
-	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+	SDL_SetRenderDrawColor(ren, 40, 40, 40, 255);
 	line = (SDL_FRect){first_gap(r->x, cs), 0, 1, out_h};
 	while (line.x < out_w)
 	{
