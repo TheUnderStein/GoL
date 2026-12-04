@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 16:05:10 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:15:16 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,10 @@
 # define DEAD 0
 # define ALIVE 1
 
-typedef unsigned char t_cell;
+typedef struct s_cell{
+	unsigned char value;
+	unsigned char color;
+} t_cell;
 
 
 
@@ -61,5 +64,7 @@ void	grid_randomize(int size, int density);
 void	toggle_cell(size_t x, size_t y, Uint64 now);
 
 /* Sets the cell at (x, y) to state; a killed cell fades out. */
-void	set_cell(size_t x, size_t y, t_cell state, Uint64 now);
+void	set_cell(size_t x, size_t y, bool state, Uint64 now);
+int	count_neighbors_color(t_grid *grid, size_t x, size_t y);
+
 #endif

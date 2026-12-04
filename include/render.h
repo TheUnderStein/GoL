@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   render.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 00:20:47 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 18:35:51 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,7 @@ typedef struct s_pixels {
 # define PAL_PURPLE		0x7209B7
 # define PAL_PINK		0xF72585
 # define PAL_RAINBOW	0x1000000
+# define PAL_ACTIVITY	0x2000000
 # define RAINBOW_SPEED	10
 # define RAINBOW_CYCLES 2
 
@@ -108,5 +109,7 @@ float			wrap_pos(float pos, float cam, float size);
 /* Grid cell under a window position; always true. */
 bool			screen_to_cell(t_event *data, float mx, float my,
 					size_t *cx, size_t *cy);
+
+Uint32 activity(size_t x, size_t y);
 
 #endif
