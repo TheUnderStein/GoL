@@ -31,6 +31,7 @@ static t_event	event_init(void)
 		.restart = false,
 		.next_step = false,
 		.erase = false,
+		.painting = false,
 		.grey_gaps = false,
 		.current_cell_size = CELL_MIN,
 		.colour = PAL_WHITE,

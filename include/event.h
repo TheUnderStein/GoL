@@ -24,6 +24,7 @@ typedef struct s_event_data {
 	bool	restart;
 	bool	next_step;
     bool    erase;
+	bool	painting;
 	bool	grey_gaps;
 	int		current_cell_size;
 	Uint32	colour;

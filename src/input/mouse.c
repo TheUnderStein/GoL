@@ -13,9 +13,30 @@
 #include "render.h"
 
 /*
-** While paused, sets the cell under the cursor alive (draw mode) or dead (erase
-** mode) when the left button is pressed, or held while the mouse moves. Every
-** other event is ignored.
+** Turns drawing on or off. A left click starts it, unless it is at y <= 0: on
+** macOS, a click on the title bar (to move the window) comes as a left click
+** at y = 0. Releasing the left button, losing focus, or the window being moved
+** or resized stops it.
+*/
+static void	update_painting(t_event *data, SDL_Event *event)
+{
+	if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN
+		&& event->button.button == SDL_BUTTON_LEFT && event->button.y > 0)
+		data->painting = true;
+	else if ((event->type == SDL_EVENT_MOUSE_BUTTON_UP
+			&& event->button.button == SDL_BUTTON_LEFT)
+		|| event->type == SDL_EVENT_WINDOW_FOCUS_LOST
+		|| event->type == SDL_EVENT_WINDOW_MOVED
+		|| event->type == SDL_EVENT_WINDOW_RESIZED)
+		data->painting = false;
+}
+
+/*
+** Draws or erases cells with the left button while paused, as long as drawing
+** is on (see update_painting). The button state that SDL reports with motion
+** isn't used: on macOS it is also set while the window is dragged by its title
+** bar, which would draw cells. Cells become alive in draw mode and dead in
+** erase mode.
 */
 void	paint(t_event *data, SDL_Event *event)
 {
@@ -24,20 +45,17 @@ void	paint(t_event *data, SDL_Event *event)
 	size_t	cx;
 	size_t	cy;
 
-	if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN
-		&& event->button.button == SDL_BUTTON_LEFT)
+	update_painting(data, event);
+	if (!data->painting || (event->type != SDL_EVENT_MOUSE_BUTTON_DOWN
+			&& event->type != SDL_EVENT_MOUSE_MOTION))
+		return ;
+	x = event->motion.x;
+	y = event->motion.y;
+	if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
 	{
 		x = event->button.x;
 		y = event->button.y;
 	}
-	else if (event->type == SDL_EVENT_MOUSE_MOTION
-		&& (event->motion.state & SDL_BUTTON_LMASK))
-	{
-		x = event->motion.x;
-		y = event->motion.y;
-	}
-	else
-		return ;
 	if (data->pause && screen_to_cell(data, x, y, &cx, &cy))
 		set_cell(cx, cy, data->erase ? DEAD : ALIVE, SDL_GetTicks());
 }
