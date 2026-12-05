@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 14:40:31 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 14:48:11 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,10 +46,33 @@ static bool live_bounds(t_grid *grid, t_area *out)
     out->w = end_x - out->x;
     out->h = end_y - out->y;
     return (true);
-
 }
 
-t_error pattern_from_area(t_area area, t_pattern *out);
+t_error pattern_from_area(t_area area, t_pattern *out)
+{
+    t_grid  *grid;
+    size_t  gx;
+    size_t  gy;
+    size_t  i;
+
+    if (!area.w || area.h)
+        return (argument_error);
+    grid = *grid_self();
+    out->w = area.w;
+    out->h = area.h;
+    out->cells = gc_alloc(area.w * area.h * sizeof(t_cell));
+    if (!out->cells)
+        return (alloc_error);
+    i = 0;
+    while (i < area.w * area.h)
+    {
+        gx = (area.x + i % area.w) % grid->w;
+        gy = (area.y + i / area.w) % grid->h;
+        out->cells[i] = grid->cells[gy * grid->stride + gx];
+        i++;
+    }
+    return (no_error);
+}
 
 t_error pattern_from_live(t_pattern *out);
 
