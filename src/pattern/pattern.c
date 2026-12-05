@@ -6,11 +6,12 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 14:48:11 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 14:56:31 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "pattern.h"
+#include "gc.h"
 
 static bool line_alive(t_grid *grid, size_t start, size_t step, size_t count)
 {
@@ -74,6 +75,13 @@ t_error pattern_from_area(t_area area, t_pattern *out)
     return (no_error);
 }
 
-t_error pattern_from_live(t_pattern *out);
+t_error pattern_from_live(t_pattern *out)
+{
+    t_area  area;
+
+    if (!live_bounds(*grid_self(), &area))
+        return (not_found_error);
+    return (pattern_from_area(area, out));
+}
 
 void    pattern_stamp(t_pattern *p, size_t x, size_t y);
