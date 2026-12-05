@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 15:15:26 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 02:35:38 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,13 +62,11 @@ static int	count_neighbors(t_grid *grid, size_t x, size_t y)
 ** cell with 2 or 3 survives, a dead cell with exactly 3 comes alive, and every
 ** other cell is dead.
 */
-static t_cell	next_state(t_cell c, int n)
+static t_cell	next_state(t_grid *grid, t_cell c, int n)
 {
-	if (c == ALIVE && (n == 2 || n == 3))
-		return (ALIVE);
-	if (c == DEAD && n == 3)
-		return (ALIVE);
-	return (DEAD);
+	if (c == ALIVE)
+		return ((grid->survive >> n) & 1);
+	return ((grid->birth >> n) & 1);
 }
 
 /*
@@ -91,7 +89,7 @@ void	grid_step(Uint64 now)
 		while (x < grid->w)
 		{
 			i = y * grid->stride + x;
-			grid->next[i] = next_state(grid->cells[i],
+			grid->next[i] = next_state(grid, grid->cells[i],
 									count_neighbors(grid, x, y));
 			if (grid->cells[i] == ALIVE && grid->next[i] == DEAD)
 				grid->died_at[i] = now;

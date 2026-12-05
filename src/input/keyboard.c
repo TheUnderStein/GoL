@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,7 +75,7 @@ void	handle_key(t_event *data, SDL_Event *event)
 	else if (key == SDLK_E)
 		grid_clear();
 	else if (key == SDLK_G)
-		data->dark_gaps = !data->dark_gaps;
+		data->grey_gaps = !data->grey_gaps;
 }
 
 /*

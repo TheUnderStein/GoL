@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 00:20:47 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 02:38:14 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 
 # define CELL_MIN		2
 # define CELL_MAX		50
-# define STEP_MS 		10
+# define STEP_MS 		100
 # define FADE_MS 		1500
 # define FADE_START		0.4f
 # define GAP_MIN		5

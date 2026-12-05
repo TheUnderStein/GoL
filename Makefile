@@ -12,6 +12,7 @@ SRCS		= \
 				src/life/grid_edit.c \
 				src/life/rules.c \
 				src/life/randomize.c \
+				src/parser/parser.c \
 				src/render/context.c \
 				src/render/window.c \
 				src/render/colour.c \
@@ -58,6 +59,7 @@ all: $(NAME)
 $(NAME): $(SDL_LIB) $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) $(LDLIBS) -o $@
 	@$(SET_ICON)
+	@rm -rf $(OBJ_DIR)
 
 $(OBJ_DIR)/%.o: %.c | $(SDL_LIB)
 	@mkdir -p $(dir $@)

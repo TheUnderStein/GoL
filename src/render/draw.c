@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 16:32:34 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ static float	first_gap(float origin, float cs)
 /*
 ** Draws 1-pixel lines between the cells across the whole window, every cell
 ** size, lined up with the grid drawn at r. The lines are grey (GAP_GREY), or
-** black when dark_gaps is on (toggled with G).
+** black when grey_gaps is on (toggled with G).
 */
 static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 {
@@ -54,7 +54,7 @@ static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 	ren = *get_renderer();
 	cs = data->current_cell_size;
 	grey = GAP_GREY;
-	if (data->dark_gaps)
+	if (!data->grey_gaps)
 		grey = 0;
 	SDL_SetRenderDrawColor(ren, grey, grey, grey, 255);
 	line = (SDL_FRect){first_gap(r->x, cs), 0, 1, out_h};

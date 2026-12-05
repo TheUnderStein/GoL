@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 00:02:19 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ static t_event	event_init(void)
 		.restart = false,
 		.next_step = false,
 		.erase = false,
-		.dark_gaps = false,
+		.grey_gaps = false,
 		.current_cell_size = CELL_MIN,
 		.colour = PAL_WHITE,
 		.cam_x = 0,
@@ -53,7 +53,7 @@ static t_error	game_init(t_data *cfg)
 		return (init_error);
 	w = cfg->width / CELL_MIN;
 	h = cfg->height / CELL_MIN;
-	if (grid_init(w, h) != no_error)
+	if (grid_init(w, h, cfg->birth, cfg->survive) != no_error)
 		return (alloc_error);
 	if (texture_init(w, h) != no_error)
 		return (init_error);
@@ -92,9 +92,10 @@ static void	game_update(t_event *ev, t_data *cfg, Uint64 *last_step,
 }
 
 /*
-** Entry point: ./gol <size> <density>. Exits without doing anything unless
-** there are exactly 2 arguments. Runs the loop (events, update, draw) until the
-** window is closed or Esc is pressed, then frees everything.
+** Entry point: ./gol [rule] <size> <density>, the rule defaulting to B3/S23.
+** Returns 1 without opening a window if the arguments are wrong. Runs the loop
+** (events, update, draw) until the window is closed or Esc is pressed, then
+** frees everything.
 */
 int	main(int argc, char **argv)
 {
@@ -103,11 +104,8 @@ int	main(int argc, char **argv)
 	Uint64	last_step;
 	Uint64	now;
 
-	if (argc != 3)
-		return (0);
-	cfg.size = atoi(argv[1]);
-	cfg.density = atoi(argv[2]);
-	cfg.ratio = 1.0;
+	if (parse_args(argc, argv, &cfg) != no_error)
+		return (1);
 	ev = event_init();
 	if (game_init(&cfg) != no_error)
 		return (render_cleanup(), gc_cleanup(), 1);
