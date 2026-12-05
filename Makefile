@@ -11,7 +11,6 @@ SRCS		= \
 				src/life/grid.c \
 				src/life/grid_edit.c \
 				src/life/rules.c \
-				src/life/temp.c \
 				src/life/randomize.c \
 				src/render/context.c \
 				src/render/window.c \

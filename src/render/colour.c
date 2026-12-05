@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   colour.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 18:35:10 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,22 +43,11 @@ static Uint32	hue_to_rgb(int h)
 */
 Uint32	rainbow(t_grid *grid, size_t x, size_t y, Uint64 now)
 {
-	// (void)now;
-	// (void)grid;
-	// t_cell *a_cell = cell(x,y);
-	// return hue_to_rgb(a_cell->color);
 	return (hue_to_rgb((now / RAINBOW_SPEED
 				+ x * 360 * RAINBOW_CYCLES / grid->w
 				+ y * 360 * RAINBOW_CYCLES / grid->h) % 360));
 }
 
-
-
-Uint32 activity(size_t x, size_t y)
-{
-	t_cell *a_cell = cell(x,y);
-	return hue_to_rgb(a_cell->color);
-}
 /*
 ** Returns the brightness of cell i, from 0 to 1: 1 if it's alive; if it died
 ** less than FADE_MS ago, a value fading from FADE_START down to 0; otherwise 0,
@@ -66,7 +55,7 @@ Uint32 activity(size_t x, size_t y)
 */
 float	cell_brightness(t_grid *grid, size_t i, Uint64 now)
 {
-	if (grid->cells[i].value == ALIVE)
+	if (grid->cells[i] == ALIVE)
 		return (1.0f);
 	if (grid->died_at[i] && now - grid->died_at[i] < FADE_MS)
 		return (FADE_START * (1 - (now - grid->died_at[i]) / (float)FADE_MS));
