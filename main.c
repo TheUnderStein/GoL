@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 20:14:30 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 20:14:40 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,4 +120,3 @@ int	main(int argc, char **argv)
 	}
 	return (render_cleanup(), gc_cleanup(), 0);
 }
-// t
