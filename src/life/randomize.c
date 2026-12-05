@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   randomize.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 18:01:59 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ void	grid_randomize(int size, int density)
 	i = 0;
 	while (i < side * side)
 	{
-		(*cell(x0 + i % side, y0 + i / side)).value = (rand() % 100 < density) * ALIVE;
+		*cell(x0 + i % side, y0 + i / side) = (rand() % 100 < density) * ALIVE;
 		i++;
 	}
 }

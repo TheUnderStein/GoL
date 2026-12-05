@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   grid_edit.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 18:03:48 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,13 +45,13 @@ void	toggle_cell(size_t x, size_t y, Uint64 now)
 	if (x >= grid->w || y >= grid->h)
 		return ;
 	i = y * grid->stride + x;
-	if (grid->cells[i].value == ALIVE)
+	if (grid->cells[i] == ALIVE)
 	{
-		grid->cells[i].value = DEAD;
+		grid->cells[i] = DEAD;
 		grid->died_at[i] = now;
 	}
 	else
-		grid->cells[i].value = ALIVE;
+		grid->cells[i] = ALIVE;
 }
 
 /*
@@ -59,7 +59,7 @@ void	toggle_cell(size_t x, size_t y, Uint64 now)
 ** starts fading like a natural death, while a cell that was already dead keeps
 ** its current fade. Ignores coordinates outside the grid.
 */
-void	set_cell(size_t x, size_t y, bool state, Uint64 now)
+void	set_cell(size_t x, size_t y, t_cell state, Uint64 now)
 {
 	t_grid	*grid;
 	size_t	i;
@@ -68,7 +68,7 @@ void	set_cell(size_t x, size_t y, bool state, Uint64 now)
 	if (x >= grid->w || y >= grid->h)
 		return ;
 	i = y * grid->stride + x;
-	if (state == DEAD && grid->cells[i].value == ALIVE)
+	if (state == DEAD && grid->cells[i] == ALIVE)
 		grid->died_at[i] = now;
-	grid->cells[i].value = state;
+	grid->cells[i] = state;
 }

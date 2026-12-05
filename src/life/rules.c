@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   rules.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:29 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 18:55:21 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/04 15:15:26 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,9 +52,9 @@ static int	count_neighbors(t_grid *grid, size_t x, size_t y)
 	r = wrap_next(x, grid->w);
 	u = wrap_prev(y, grid->h) * grid->stride;
 	d = wrap_next(y, grid->h) * grid->stride;
-	return (grid->cells[u + l].value + grid->cells[u + x].value + grid->cells[u + r].value
-			+ c[l].value + c[r].value + grid->cells[d + l].value
-			+ grid->cells[d + x].value + grid->cells[d + r].value);
+	return (grid->cells[u + l] + grid->cells[u + x] + grid->cells[u + r]
+			+ c[l] + c[r] + grid->cells[d + l]
+			+ grid->cells[d + x] + grid->cells[d + r]);
 }
 
 /*
@@ -62,11 +62,11 @@ static int	count_neighbors(t_grid *grid, size_t x, size_t y)
 ** cell with 2 or 3 survives, a dead cell with exactly 3 comes alive, and every
 ** other cell is dead.
 */
-static bool	next_state(t_cell c, int n)
+static t_cell	next_state(t_cell c, int n)
 {
-	if (c.value == ALIVE && (n == 2 || n == 3))
+	if (c == ALIVE && (n == 2 || n == 3))
 		return (ALIVE);
-	if (c.value == DEAD && n == 3)
+	if (c == DEAD && n == 3)
 		return (ALIVE);
 	return (DEAD);
 }
@@ -91,34 +91,10 @@ void	grid_step(Uint64 now)
 		while (x < grid->w)
 		{
 			i = y * grid->stride + x;
-			if (next_state(grid->cells[i],count_neighbors(grid, x, y)))
-			{
-				grid->next[i].value = ALIVE;
-				if (!grid->cells[i].value){
-					int color = count_neighbors_color(grid, x, y);
-					if (color + 10 > color)
-						color += 10;
-					else
-						color = 255;
-					grid->next[i].color = color;
-				}
-				else
-				{
-					if ( grid->cells[i].color > 1)
-						grid->next[i].color = grid->cells[i].color - 1;
-					else
-						grid->next[i].color = 0;
-				}
-			}
-			else {
-				grid->next[i].value = DEAD;
-			}
-			if (grid->cells[i].value == ALIVE && grid->next[i].value == DEAD)
-			{
+			grid->next[i] = next_state(grid->cells[i],
+									count_neighbors(grid, x, y));
+			if (grid->cells[i] == ALIVE && grid->next[i] == DEAD)
 				grid->died_at[i] = now;
-				grid->next[i].color = 0;	
-			}
-				
 			x++;
 		}
 		y++;
