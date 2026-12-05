@@ -6,12 +6,22 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 14:28:04 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 14:34:17 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "pattern.h"
 
+static bool line_alive(t_grid *grid, size_t start, size_t step, size_t count)
+{
+    while (count--)
+    {
+        if (grid->cells[start] == ALIVE)
+            return (true);
+        start += step;
+    }
+    return (false);
+}
 
 static bool live_bounds(t_grid *grid, t_area *out);
 
