@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:17:50 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/02 18:03:55 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 17:41:41 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@ typedef enum e_error
 	init_error		= -4,
 	argument_error	= -5,
 	render_error	= -6,
+	file_error		= -7,
 }	t_error;
 
 #endif

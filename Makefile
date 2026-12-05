@@ -13,6 +13,7 @@ SRCS		= \
 				src/life/rules.c \
 				src/life/randomize.c \
 				src/parser/parser.c \
+				src/pattern/pattern.c \
 				src/render/context.c \
 				src/render/window.c \
 				src/render/colour.c \
