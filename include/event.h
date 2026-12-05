@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 00:02:04 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ typedef struct s_event_data {
 	bool	restart;
 	bool	next_step;
     bool    erase;
-	bool	dark_gaps;
+	bool	grey_gaps;
 	int		current_cell_size;
 	Uint32	colour;
 	float	cam_x;

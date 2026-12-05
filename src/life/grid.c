@@ -40,9 +40,11 @@ t_cell *cell(size_t x, size_t y)
 /*
 ** Allocates the w x h grid and its three arrays: the current generation, the
 ** next one, and the time each cell died (for the fade). Every cell starts dead.
+** Stores the rule as two bitmasks: bit n of birth set means a dead cell with n
+** live neighbours comes alive, bit n of survive that a live one stays alive.
 ** Returns alloc_error if an allocation fails.
 */
-t_error	grid_init(size_t w, size_t h)
+t_error	grid_init(size_t w, size_t h, Uint16 birth, Uint16 survive)
 {
 	t_grid	*grid;
 	
@@ -60,7 +62,9 @@ t_error	grid_init(size_t w, size_t h)
 	grid->max_h = h;
 	grid->w = w;
 	grid->h = h;
-	*grid_self() = grid;	
+	grid->birth = birth;
+	grid->survive = survive;
+	*grid_self() = grid;
 
 	return (no_error);
 }

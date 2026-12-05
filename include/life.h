@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   life.h                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:10:34 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/03 16:05:10 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 02:29:57 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 
 # define DEAD 0
 # define ALIVE 1
+# define DEFAULT_BIRTH		(1 << 3)
+# define DEFAULT_SURVIVE	((1 << 2) | (1 << 3))
 
 typedef unsigned char t_cell;
 
@@ -29,12 +31,14 @@ typedef struct s_grid {
 	size_t			stride;
 	size_t			max_h;    
 	Uint64			*died_at;
+	Uint16			birth;
+	Uint16			survive;
 	t_cell			*cells;
 	t_cell			*next;
 }	t_grid;
 
-/* Allocates the w x h grid; every cell starts dead. */
-t_error	grid_init(size_t w, size_t h);
+/* Allocates the w x h grid with its B/S rule masks; all cells dead. */
+t_error	grid_init(size_t w, size_t h, Uint16 birth, Uint16 survive);
 
 /* Pointer to the cell at (x, y), without bounds check. */
 t_cell	*cell(size_t x, size_t y);
