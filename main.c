@@ -20,7 +20,7 @@
 
 /*
 ** Returns the input state the game starts with: running, paused, in draw mode,
-** zoomed fully out (CELL_MIN pixels per cell), white cells, grey grid lines
+** zoomed fully out (CELL_MIN pixels per cell), white cells, black grid lines
 ** and the camera at the centre of the grid.
 */
 static t_event	event_init(void)

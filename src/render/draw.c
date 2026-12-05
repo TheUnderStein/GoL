@@ -41,8 +41,8 @@ static float	first_gap(float origin, float cs)
 
 /*
 ** Draws 1-pixel lines between the cells across the whole window, every cell
-** size, lined up with the grid drawn at r. The lines are grey (GAP_GREY), or
-** black when grey_gaps is on (toggled with G).
+** size, lined up with the grid drawn at r. The lines are black, or dark grey
+** (GAP_GREY) when grey_gaps is on (toggled with G).
 */
 static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 {

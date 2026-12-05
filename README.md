@@ -2,7 +2,8 @@
 
 A living wallpaper of cellular automata, written in C with SDL3: Conway's
 Game of Life and other Life-like rules, on a grid that wraps around at the
-edges. You can pan, zoom, draw cells with the mouse and pick the rule.
+edges. You can pan, zoom, draw cells with the mouse, pick the rule, and save
+and load patterns as RLE files.
 
 The name mixes GoL (Game of Life), L (Lenia, planned) and wallpaper.
 
@@ -93,7 +94,41 @@ The game starts in draw mode. Moving the mouse very fast can skip cells.
 | `C`                           | next colour: white, red, orange, yellow, green, cyan, blue, purple, pink, rainbow |
 
 `W` `A` `S` `D` are read by position on the keyboard, so on an AZERTY
-keyboard they are `Z` `Q` `S` `D`.
+keyboard they are `Z` `Q` `S` `D`. They don't move the view while `Ctrl` or
+`Cmd` is held.
+
+### Files
+
+| Input                             | Action                                |
+|-----------------------------------|---------------------------------------|
+| `Cmd`+`S` (`Ctrl`+`S`)            | save the live cells to a new RLE file |
+| Drop an `.rle` file on the window | load it (see below)                   |
+
+## Saving and loading
+
+Patterns are saved in the RLE format, the standard text format for Life
+patterns, so files from GoLL-Paper open in other Life programs (like Golly)
+and the other way round. Pattern collections such as the
+[LifeWiki](https://conwaylife.com/wiki/) offer thousands of `.rle` files.
+
+**Saving**: `Cmd`+`S` (`Ctrl`+`S` on Linux and Windows) writes the smallest
+rectangle that holds every live cell, along with the current rule, to a new
+file named after the date and time, like `2026-12-05_14-30-12.rle`. Files go
+into the save folder:
+
+| System  | Save folder                                                |
+|---------|------------------------------------------------------------|
+| macOS   | `~/Library/Application Support/TheUnderStein/GoLL-Paper/`  |
+| Linux   | `~/.local/share/TheUnderStein/GoLL-Paper/`                 |
+| Windows | `%APPDATA%\TheUnderStein\GoLL-Paper\`                      |
+
+The terminal shows where the file went. An empty grid isn't saved.
+
+**Loading**: drag an `.rle` file onto the window. The grid is cleared, the
+pattern is placed in the middle and the game pauses, so press `Space` to
+play. If the file has a rule (`rule = B36/S23` in its header), the game
+switches to it; otherwise the current rule is kept. A file that isn't valid
+RLE, or is bigger than the grid, is ignored and the grid stays as it was.
 
 ## Rules
 
@@ -201,6 +236,7 @@ generation, so avoid writing one if flashing lights bother you.
 | `main.c`        | setup and the main loop                               |
 | `src/parser/`   | command-line arguments and rule parsing               |
 | `src/life/`     | the grid (`grid.c`) and the rules (`rules.c`)         |
+| `src/pattern/`  | patterns, and saving and loading them as RLE          |
 | `src/render/`   | SDL window setup and drawing                          |
 | `src/input/`    | keyboard and mouse events                             |
 | `src/gc/`       | the arena allocator                                   |

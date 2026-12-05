@@ -48,6 +48,7 @@ t_error	rle_save(const char *path);
 /* Builds a new timestamped save path (in the prefs folder) into buffer. */
 t_error	save_path(char *buffer, size_t size);
 
+/* Replaces the grid with the RLE file at path, centred; takes its rule too. */
 t_error rle_load(const char *path);
 
 

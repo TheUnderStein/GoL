@@ -31,7 +31,7 @@ typedef struct s_event_data {
 	float	cam_y;
 }	t_event;
 
-/* Handles every pending event, then pans with held keys. */
+/* Handles every pending event (keys, mouse, dropped files), then pans. */
 t_error	event_manager(t_event *data);
 
 /* Reacts to one key press (Esc, Space, C, R, N, T, F, E, G). */
@@ -39,6 +39,9 @@ void	handle_key(t_event *data, SDL_Event *event);
 
 /* Pans the camera with W A S D or the arrow keys. */
 void	move_camera(t_event *data);
+
+/* Saves the grid to a new timestamped file on Ctrl+S (Cmd+S on a Mac). */
+void	handle_file_keys(SDL_Event *event);
 
 /* While paused, draws or erases cells under the left button. */
 void	paint(t_event *data, SDL_Event *event);

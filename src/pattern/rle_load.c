@@ -102,6 +102,14 @@ static t_error parse_body(const char *str, t_pattern *p)
 	return (no_error);
 }
 
+/*
+** Loads the RLE file at path: skips the # comments, reads the header (size and
+** optional rule) and the body, then clears the grid and stamps the pattern in
+** its centre. The file's rule replaces the current one; without a rule line,
+** the current rule is kept. Returns file_error if the file can't be read, and
+** argument_error if it isn't valid RLE or is bigger than the grid. On error
+** the grid and the rule are left untouched.
+*/
 t_error rle_load(const char *path)
 {
 	t_pattern	p;

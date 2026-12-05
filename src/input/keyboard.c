@@ -6,11 +6,12 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 13:38:12 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:35:30 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "render.h"
+#include "pattern.h"
 
 /*
 ** Returns the colour after current in the palette, going back to the first one
@@ -81,7 +82,8 @@ void	handle_key(t_event *data, SDL_Event *event)
 /*
 ** Pans the camera with W A S D or the arrow keys, at CAM_SPEED pixels per
 ** second whatever the frame rate. Keys are read by position, so on AZERTY
-** keyboards they are Z Q S D.
+** keyboards they are Z Q S D. Does nothing while Ctrl or Cmd is held, so
+** shortcuts like Ctrl+S don't move the view.
 */
 void	move_camera(t_event *data)
 {
@@ -95,6 +97,8 @@ void	move_camera(t_event *data)
 		last = now;
 	step = CAM_SPEED * (now - last) / 1000.0f;
 	last = now;
+	if (SDL_GetModState() & (SDL_KMOD_CTRL | SDL_KMOD_GUI))
+		return ;
 	keys = SDL_GetKeyboardState(NULL);
 	if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])
 		data->cam_y += step;
@@ -104,4 +108,27 @@ void	move_camera(t_event *data)
 		data->cam_x += step;
 	if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT])
 		data->cam_x -= step;
+}
+
+/*
+** Saves the grid when Ctrl+S (or Cmd+S on a Mac) is pressed: builds a new
+** timestamped path in the saves folder and writes every live cell there as
+** RLE. Logs where the file went, or why saving failed. Holding the keys down
+** doesn't save again.
+*/
+void	handle_file_keys(SDL_Event *event)
+{
+	char	path[1024];
+
+	if (event->type != SDL_EVENT_KEY_DOWN || event->key.repeat
+		|| event->key.key != SDLK_S
+		|| !(event->key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)))
+		return ;
+	if (save_path(path, sizeof(path)) != no_error
+		|| rle_save(path) != no_error)
+	{
+		SDL_Log("Save failed: the grid is empty or the file can't be written");
+		return ;
+	}
+	SDL_Log("Saved to %s", path);
 }
