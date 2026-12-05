@@ -40,4 +40,10 @@ t_error pattern_from_live(t_pattern *out);
 /* Writes p into the grid at (x, y), replacing the cells under it. */
 void    pattern_stamp(t_pattern *p, size_t x, size_t y);
 
+/* Saves every live cell to path as RLE; not_found_error if grid is empty. */
+t_error	rle_save(const char *path);
+
+/* Builds a new timestamped save path (in the prefs folder) into buffer. */
+t_error	save_path(char *buffer, size_t size);
+
 #endif

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   window.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/04 12:00:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 18:20:41 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ t_error	SDL_init(t_data *data)
 	data->width = mode->w;
 	data->height = mode->h;
 	if (!SDL_CreateWindowAndRenderer(
-			"Game of Life", (data->width * data->ratio),
+			"GoLL-Paper", (data->width * data->ratio),
 			(data->height * data->ratio),
 			SDL_WINDOW_RESIZABLE, get_window(), get_renderer()))
 		return (SDL_Log("%s", SDL_GetError()), init_error);

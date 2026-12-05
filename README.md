@@ -1,7 +1,10 @@
-# GoL
+# GoLL-Paper
 
-Conway's Game of Life in a window, written in C with SDL3. The grid wraps
-around at the edges, and you can pan, zoom and draw cells with the mouse.
+A living wallpaper of cellular automata, written in C with SDL3: Conway's
+Game of Life and other Life-like rules, on a grid that wraps around at the
+edges. You can pan, zoom, draw cells with the mouse and pick the rule.
+
+The name mixes GoL (Game of Life), L (Lenia, planned) and wallpaper.
 
 ## Requirements
 
@@ -17,21 +20,21 @@ make
 The first `make` downloads SDL3 into `dependencies/` and builds it there,
 which takes a few minutes. Later builds only recompile the game.
 
-On macOS, `make` also gives the `gol` file the `GoL.png` icon in Finder.
+On macOS, `make` also gives the `gollpaper` file the `GoL.png` icon in Finder.
 
 Other rules:
 
 | Rule             | What it does                                     |
 |------------------|--------------------------------------------------|
 | `make clean`     | removes the object files (`obj/`)                |
-| `make fclean`    | `clean` + removes the `gol` binary               |
+| `make fclean`    | `clean` + removes the `gollpaper` binary         |
 | `make re`        | `fclean` + `make`                                |
 | `make distclean` | `fclean` + removes the SDL3 build (slow rebuild) |
 
 ## Run
 
 ```sh
-./gol [rule] <size> <density>
+./gollpaper [rule] <size> <density>
 ```
 
 - `rule` (optional): the rule to play, written `B<digits>/S<digits>` (see
@@ -45,8 +48,8 @@ For example, a 60×60 square with about 30% of its cells alive, first with
 Conway's rules, then with HighLife:
 
 ```sh
-./gol 60 30
-./gol B36/S23 60 30
+./gollpaper 60 30
+./gollpaper B36/S23 60 30
 ```
 
 With the wrong number of arguments, the program exits without opening a
@@ -54,7 +57,7 @@ window. With an invalid rule, it prints how to write one and exits.
 
 The game starts **paused**: press `Space` to play.
 
-Keep `GoL.png` in the same folder as `gol`: the window and Dock icon are
+Keep `GoL.png` in the same folder as `gollpaper`: the window and Dock icon are
 loaded from there.
 
 ## Controls
@@ -107,7 +110,7 @@ survives. A list can be empty (`B2/S`: nothing survives), and `b`/`s` can be
 lowercase.
 
 ```sh
-./gol B3678/S34678 300 50
+./gollpaper B3678/S34678 300 50
 ```
 
 ### Some to start with
