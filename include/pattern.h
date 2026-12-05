@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 13:40:32 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 15:11:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:25:06 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,9 @@
 # define PATTERN_H
 
 # include "dependencies.h"
+# include "parser.h"
 # include "life.h"
+# include "gc.h"
 
 
 typedef struct s_pattern {
@@ -45,5 +47,8 @@ t_error	rle_save(const char *path);
 
 /* Builds a new timestamped save path (in the prefs folder) into buffer. */
 t_error	save_path(char *buffer, size_t size);
+
+t_error rle_load(const char *path);
+
 
 #endif

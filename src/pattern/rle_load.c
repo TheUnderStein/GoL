@@ -6,11 +6,12 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 19:00:59 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:31:22 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "pattern.h"
+
 
 static const char *skip_comments(const char *str)
 {
@@ -25,6 +26,30 @@ static const char *skip_comments(const char *str)
 			str++;
 	}
 	return (str);
+}
+
+static t_error	read_rule(const char *line, const char *end,
+							Uint16 *birth, Uint16 *survive)
+{
+	const char		*rule;
+	char			buffer[32];
+	size_t			len;
+
+	rule = SDL_strstr(line, "rule");
+	if (!rule || rule > end)
+		return (no_error);
+	rule += 4;
+	while (*rule == ' ' || *rule == '=')
+		rule++;
+	len = 0;
+	while (len < sizeof(buffer) - 1
+			&& rule[len] && !SDL_strchr(" ,\r\n", rule[len]))
+	{
+		buffer[len] = rule[len];
+		len++;
+	}
+	buffer[len] = '\0';
+	return (parse_rule(buffer, birth, survive));
 }
 
 static const char *parse_header(const char *str, t_pattern *p,
@@ -60,7 +85,7 @@ static t_error parse_body(const char *str, t_pattern *p)
 	{
 		n = 1;
 		if (SDL_isdigit(*str))
-			n = SDL_stroul(str, (char **)&str, 10);
+			n = SDL_strtoul(str, (char **)&str, 10);
 		if (*str == '$')
 		{
 			y += n;
@@ -77,4 +102,30 @@ static t_error parse_body(const char *str, t_pattern *p)
 	return (no_error);
 }
 
-t_error rle_load(const char *path);
+t_error rle_load(const char *path)
+{
+	t_pattern	p;
+	t_grid		*grid;
+	char		*text;
+	const char	*body;
+	Uint16		rule[2];
+	
+	text = SDL_LoadFile(path, NULL);
+	if (!text)
+		return (file_error);
+	grid = *grid_self();
+	rule[0] = grid->birth;
+	rule[1] = grid->survive;
+	body = parse_header(skip_comments(text), &p, &rule[0], &rule[1]);
+	if (!body || p.w > grid->w || p.h > grid->h)
+		return (SDL_free(text), argument_error);
+	p.cells = gc_alloc(p.w *p.h * sizeof(t_cell));
+	if (!p.cells || parse_body(body, &p) != no_error)
+		return (SDL_free(text), argument_error);
+	SDL_free(text);
+	grid->birth = rule[0];
+	grid->survive = rule[1];
+	grid_clear();
+	pattern_stamp(&p, (grid->w - p.w) / 2, (grid->h - p.h) / 2);
+	return (no_error);
+}

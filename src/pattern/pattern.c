@@ -6,12 +6,12 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 15:10:41 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:23:11 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "pattern.h"
-#include "gc.h"
+
 
 /*
 ** Returns true if a cell of a line of the grid is alive. The line starts at

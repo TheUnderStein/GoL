@@ -14,6 +14,7 @@ SRCS		= \
 				src/life/randomize.c \
 				src/parser/parser.c \
 				src/pattern/pattern.c \
+				src/pattern/rle_load.c \
 				src/pattern/rle_save.c \
 				src/render/context.c \
 				src/render/window.c \
