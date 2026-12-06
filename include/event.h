@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   event.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 01:12:35 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,17 +19,21 @@
 # define CAM_SPEED 600
 
 typedef struct s_event_data {
-	bool	running;
-	bool	pause;
-	bool	restart;
-	bool	next_step;
-    bool    erase;
-	bool	painting;
-	bool	grey_gaps;
-	int		current_cell_size;
-	Uint32	colour;
-	float	cam_x;
-	float	cam_y;
+	bool		running;
+	bool		pause;
+	bool		restart;
+	bool		next_step;
+	bool   		erase;
+	bool		painting;
+	bool		grey_gaps;
+	bool    	selecting;
+	bool        has_sel;
+	SDL_FPoint  sel_start;
+	SDL_FPoint  sel_end;
+	int		    current_cell_size;
+	Uint32	    colour;
+	float	    cam_x;
+	float	    cam_y;
 }	t_event;
 
 /* Handles every pending event (keys, mouse, dropped files), then pans. */

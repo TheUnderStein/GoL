@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 20:14:40 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 01:07:45 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,17 +26,21 @@
 static t_event	event_init(void)
 {
 	return ((t_event){
-		.running = true,
-		.pause = true,
-		.restart = false,
-		.next_step = false,
-		.erase = false,
-		.painting = false,
-		.grey_gaps = false,
-		.current_cell_size = CELL_MIN,
-		.colour = PAL_WHITE,
-		.cam_x = 0,
-		.cam_y = 0
+		.running 			= true,
+		.pause				= true,
+		.restart			= false,
+		.next_step			= false,
+		.erase				= false,
+		.painting			= false,
+		.grey_gaps			= false,
+		.selecting			= false,
+		.has_sel			= false,
+		.sel_start			= {0,0},
+		.sel_end			= {0,0},
+		.current_cell_size	= CELL_MIN,
+		.colour 			= PAL_WHITE,
+		.cam_x				= 0,
+		.cam_y				= 0
 	});
 }
 
