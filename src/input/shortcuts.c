@@ -13,6 +13,10 @@
 #include "pattern.h"
 #include "render.h"
 
+/*
+** Saves the grid to a new timestamped file in the saves folder, and logs
+** where the file went or why saving failed.
+*/
 static void	save_grid(void)
 {
 	char	path[1024];
@@ -26,6 +30,12 @@ static void	save_grid(void)
 	SDL_Log("Saved to %s", path);
 }
 
+/*
+** Handles the Ctrl shortcuts (Cmd on a Mac): S saves the grid, C copies the
+** selection and V pastes it at the mouse. Holding the keys doesn't repeat
+** them. Returns true for every key pressed with Ctrl or Cmd, so that
+** handle_key ignores it (Cmd+C must not also change the colour).
+*/
 bool	handle_shortcuts(t_event *data, SDL_Event *event)
 {
 	if (event->type != SDL_EVENT_KEY_DOWN

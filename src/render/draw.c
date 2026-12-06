@@ -71,6 +71,13 @@ static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 	}
 }
 
+/*
+** Draws the outline of the selection while it's being dragged or waiting to
+** be copied. The corners are moved out to the cell borders (the top-left one
+** to the start of its cell, the bottom-right one to the end of its cell), so
+** the outline goes round exactly the cells Cmd+C will copy. grid is the
+** rectangle where the grid texture was drawn, which gives the cell borders.
+*/
 static void	draw_selection(t_event *data, SDL_FRect *grid)
 {
 	SDL_Renderer	*ren;
@@ -101,7 +108,8 @@ static void	draw_selection(t_event *data, SDL_FRect *grid)
 ** Draws the cell texture at the current zoom, centred in the window and moved
 ** by the camera. Draws it 4 times (at its position, then one grid size to the
 ** left, up, and up-left) so the wrapping grid covers the window without gaps.
-** Adds the grid lines from GAP_MIN pixels per cell.
+** Adds the grid lines from GAP_MIN pixels per cell, then the selection outline
+** on top.
 */
 void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
 {

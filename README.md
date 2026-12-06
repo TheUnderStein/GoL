@@ -2,8 +2,8 @@
 
 A living wallpaper of cellular automata, written in C with SDL3: Conway's
 Game of Life and other Life-like rules, on a grid that wraps around at the
-edges. You can pan, zoom, draw cells with the mouse, pick the rule, and save
-and load patterns as RLE files.
+edges. You can pan, zoom, draw cells with the mouse, copy and paste patterns,
+pick the rule, and save and load patterns as RLE files.
 
 The name mixes GoL (Game of Life), L (Lenia, planned) and wallpaper.
 
@@ -81,6 +81,24 @@ loaded from there.
 | `T`                     | switch between draw mode and erase mode (erase kills the cells under the cursor) |
 
 The game starts in draw mode. Moving the mouse very fast can skip cells.
+
+### Copy and paste
+
+| Input                    | Action                                                |
+|--------------------------|-------------------------------------------------------|
+| `Shift` + left drag      | select a rectangle of cells (yellow outline)          |
+| Left click               | hide the selection (without drawing a cell)           |
+| `Cmd`+`C` (`Ctrl`+`C`)   | copy the selection and hide it                        |
+| `Cmd`+`V` (`Ctrl`+`V`)   | paste, with the top-left corner on the cell under the mouse |
+
+The outline snaps to the cell borders, so it shows exactly the cells that
+get copied. A selection can cross the grid's edge, and pasted patterns wrap
+around it too. Pasting replaces the cells underneath, dead ones included.
+Copy and paste work while playing too.
+
+The selection is kept as a position on the screen: if you pan or zoom while
+it's showing, it stays in place and the grid moves under it, and `Cmd`+`C`
+copies whatever is under it at that moment.
 
 ### View
 
@@ -238,7 +256,7 @@ generation, so avoid writing one if flashing lights bother you.
 | `src/life/`     | the grid (`grid.c`) and the rules (`rules.c`)         |
 | `src/pattern/`  | patterns, and saving and loading them as RLE          |
 | `src/render/`   | SDL window setup and drawing                          |
-| `src/input/`    | keyboard and mouse events                             |
+| `src/input/`    | keyboard and mouse events, shortcuts, copy and paste  |
 | `src/gc/`       | the arena allocator                                   |
 | `include/`      | headers                                               |
 | `GoL.png`       | the program's icon                                    |

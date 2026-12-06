@@ -13,9 +13,13 @@
 #include "pattern.h"
 #include "render.h"
 
-static t_pattern *clipboard(void)
+/*
+** Returns the clipboard: the last pattern copied, kept between calls. Its
+** size is 0 x 0 until something is copied.
+*/
+static t_pattern	*clipboard(void)
 {
-	static t_pattern clip = {0, 0, NULL};
+	static t_pattern	clip = {0, 0, NULL};
 
 	return (&clip);
 }
@@ -56,6 +60,13 @@ bool	select_area(t_event *data, SDL_Event *event)
 				|| event->type == SDL_EVENT_MOUSE_BUTTON_UP);
 }
 
+/*
+** Turns the selection rectangle (two window positions) into the grid area it
+** covers, written to area. The corner with the smaller x and y gives the
+** top-left cell and the other corner the bottom-right one, both included. The
+** size is counted modulo the grid size, so a selection crossing the grid's
+** edge works: from column W - 2 to column 1, the width is 4.
+*/
 static void	selection_area(t_event *data, t_area *area)
 {
 	t_grid	*grid;
@@ -71,11 +82,17 @@ static void	selection_area(t_event *data, t_area *area)
 	area->h = (y1 + grid->h - area->y) % grid->h + 1;
 }
 
+/*
+** Copies the finished selection into the clipboard and hides the rectangle.
+** Does nothing if there is no selection. If the copy can't be allocated, the
+** clipboard keeps what it had. Each copy takes new memory from the arena,
+** only freed when the program exits.
+*/
 void	copy_selection(t_event *data)
 {
 	t_area		area;
 	t_pattern	copy;
-	
+
 	if (!data->has_sel)
 		return ;
 	selection_area(data, &area);
@@ -87,6 +104,11 @@ void	copy_selection(t_event *data)
 	data->has_sel = false;
 }
 
+/*
+** Pastes the clipboard into the grid with its top-left corner on the cell
+** under the mouse, replacing the cells under it. The pattern wraps at the
+** grid's edges. Does nothing if nothing has been copied yet.
+*/
 void	paste_at_mouse(t_event *data)
 {
 	t_pattern	*clip;
