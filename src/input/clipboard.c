@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 01:08:21 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 01:49:42 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 02:05:50 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,6 +89,6 @@ void	paste_at_mouse(t_event *data)
 	if (!clip->cells)
 		return ;
 	SDL_GetMouseState(&mx, &my);
-	screen(data, mx, my, &cx, &cy);
+	screen_to_cell(data, mx, my, &cx, &cy);
 	pattern_stamp(clip, cx, cy);
 }

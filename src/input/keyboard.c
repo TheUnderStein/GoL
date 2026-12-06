@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 19:35:30 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 01:58:19 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,27 +108,4 @@ void	move_camera(t_event *data)
 		data->cam_x += step;
 	if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT])
 		data->cam_x -= step;
-}
-
-/*
-** Saves the grid when Ctrl+S (or Cmd+S on a Mac) is pressed: builds a new
-** timestamped path in the saves folder and writes every live cell there as
-** RLE. Logs where the file went, or why saving failed. Holding the keys down
-** doesn't save again.
-*/
-void	handle_file_keys(SDL_Event *event)
-{
-	char	path[1024];
-
-	if (event->type != SDL_EVENT_KEY_DOWN || event->key.repeat
-		|| event->key.key != SDLK_S
-		|| !(event->key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)))
-		return ;
-	if (save_path(path, sizeof(path)) != no_error
-		|| rle_save(path) != no_error)
-	{
-		SDL_Log("Save failed: the grid is empty or the file can't be written");
-		return ;
-	}
-	SDL_Log("Saved to %s", path);
 }

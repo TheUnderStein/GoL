@@ -23,6 +23,7 @@ SRCS		= \
 				src/render/draw.c \
 				src/render/camera.c \
 				src/input/clipboard.c \
+				src/input/shortcuts.c \
 				src/input/events.c \
 				src/input/keyboard.c \
 				src/input/mouse.c \

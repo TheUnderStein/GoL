@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 01:45:35 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 02:04:24 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,8 +45,9 @@ void	handle_key(t_event *data, SDL_Event *event);
 /* Pans the camera with W A S D or the arrow keys. */
 void	move_camera(t_event *data);
 
-/* Saves the grid to a new timestamped file on Ctrl+S (Cmd+S on a Mac). */
-void	handle_file_keys(SDL_Event *event);
+bool	handle_shortcuts(t_event *data, SDL_Event *event);
+
+void	paste_at_mouse(t_event *data);
 
 /* While paused, draws or erases cells under the left button. */
 void	paint(t_event *data, SDL_Event *event);
