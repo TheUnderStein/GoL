@@ -34,6 +34,7 @@ typedef struct s_event_data {
 	Uint32		colour;
 	float		cam_x;
 	float		cam_y;
+	bool		lenia;
 }	t_event;
 
 /* Handles every pending event (keys, mouse, dropped files), then pans. */

@@ -71,7 +71,7 @@ t_error	render_cells(t_event *data, Uint64 now)
 	if (fill_texture(data, now) != no_error)
 		return (render_error);
 	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
-	draw_texture(data, *grid_self(), out_w, out_h);
+	draw_texture(data, out_w, out_h);
 	SDL_RenderPresent(*get_renderer());
 	return (no_error);
 }

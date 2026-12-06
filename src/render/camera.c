@@ -39,29 +39,48 @@ static size_t	wrap_index(float v, size_t n)
 }
 
 /*
+** Describes how the current world (Life grid or Lenia) is drawn: its size in
+** cells, the size of one cell in pixels, and the screen position of its
+** top-left corner, centred in the output and moved by the camera. Lenia cells
+** are LENIA_SCALE / CELL_MIN times bigger than Life cells at the same zoom,
+** so fully zoomed out both fill the screen.
+*/
+t_view	get_view(t_event *data, int out_w, int out_h)
+{
+	t_view	v;
+
+	v.w = (*grid_self())->w;
+	v.h = (*grid_self())->h;
+	v.cs = data->current_cell_size;
+	if (data->lenia)
+	{
+		v.w = (*lenia_self())->w;
+		v.h = (*lenia_self())->h;
+		v.cs = data->current_cell_size * LENIA_SCALE / (float)CELL_MIN;
+	}
+	v.x = SDL_floorf((out_w - v.w * v.cs) / 2
+			+ wrap_pos(0, data->cam_x, v.w * v.cs));
+	v.y = SDL_floorf((out_h - v.h * v.cs) / 2
+			+ wrap_pos(0, data->cam_y, v.h * v.cs));
+	return (v);
+}
+
+/*
 ** Converts the window position (mx, my), such as the mouse cursor, into the
-** grid cell under it, writing it to cx and cy. Uses the same origin as
-** draw_texture and wraps round the grid, so every point of the window maps to a
-** cell. Always returns true.
+** cell of the current world under it, writing it to cx and cy. Uses the same
+** view as draw_texture and wraps round the world, so every point of the
+** window maps to a cell. Always returns true.
 */
 bool	screen_to_cell(t_event *data, float mx, float my, size_t *cx, size_t *cy)
 {
-	t_grid	*grid;
+	t_view	v;
 	int		out_w;
 	int		out_h;
-	float	ox;
-	float	oy;
 
-	grid = *grid_self();
 	SDL_RenderCoordinatesFromWindow(*get_renderer(), mx, my, &mx, &my);
 	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
-	ox = SDL_floorf((out_w - (float)grid->w * data->current_cell_size) / 2
-			+ wrap_pos(0, data->cam_x,
-				(float)grid->w * data->current_cell_size));
-	oy = SDL_floorf((out_h - (float)grid->h * data->current_cell_size) / 2
-			+ wrap_pos(0, data->cam_y,
-				(float)grid->h * data->current_cell_size));
-	*cx = wrap_index(SDL_floorf((mx - ox) / data->current_cell_size), grid->w);
-	*cy = wrap_index(SDL_floorf((my - oy) / data->current_cell_size), grid->h);
+	v = get_view(data, out_w, out_h);
+	*cx = wrap_index(SDL_floorf((mx - v.x) / v.cs), v.w);
+	*cy = wrap_index(SDL_floorf((my - v.y) / v.cs), v.h);
 	return (true);
 }

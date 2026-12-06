@@ -55,15 +55,21 @@ static t_error	lenia_fill(t_event *data, t_lenia *lenia)
 }
 
 /*
-** Draws one Lenia frame: updates the texture, stretches it over the whole
-** window (smoothed by the linear scale mode set at start), and shows it.
-** Returns render_error if the texture can't be updated.
+** Draws one Lenia frame: updates the texture, clears the frame, draws the
+** world at the camera's position and zoom (smoothed by the linear scale mode
+** set at start), and shows it. Returns render_error if the texture can't be
+** updated.
 */
 t_error	lenia_render(t_event *data)
 {
+	int	out_w;
+	int	out_h;
+
 	if (lenia_fill(data, *lenia_self()) != no_error)
 		return (render_error);
-	SDL_RenderTexture(*get_renderer(), *get_texture(), NULL, NULL);
+	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
+	set_background();
+	draw_texture(data, out_w, out_h);
 	SDL_RenderPresent(*get_renderer());
 	return (no_error);
 }

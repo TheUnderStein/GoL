@@ -76,20 +76,19 @@ static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 ** be copied. The corners are moved out to the cell borders (the top-left one
 ** to the start of its cell, the bottom-right one to the end of its cell), so
 ** the outline goes round exactly the cells Cmd+C will copy. grid is the
-** rectangle where the grid texture was drawn, which gives the cell borders.
+** rectangle where the world's texture was drawn and cs the size of a cell in
+** pixels, which together give the cell borders.
 */
-static void	draw_selection(t_event *data, SDL_FRect *grid)
+static void	draw_selection(t_event *data, SDL_FRect *grid, float cs)
 {
 	SDL_Renderer	*ren;
 	SDL_FRect		sel;
 	SDL_FPoint		a;
 	SDL_FPoint		b;
-	float			cs;
 
 	if (!data->selecting && !data->has_sel)
 		return ;
 	ren = *get_renderer();
-	cs = data->current_cell_size;
 	SDL_RenderCoordinatesFromWindow(ren,
 		SDL_min(data->sel_start.x, data->sel_end.x),
 		SDL_min(data->sel_start.y, data->sel_end.y), &a.x, &a.y);
@@ -105,24 +104,23 @@ static void	draw_selection(t_event *data, SDL_FRect *grid)
 }
 
 /*
-** Draws the cell texture at the current zoom, centred in the window and moved
-** by the camera. Draws it 4 times (at its position, then one grid size to the
-** left, up, and up-left) so the wrapping grid covers the window without gaps.
-** Adds the grid lines from GAP_MIN pixels per cell, then the selection outline
-** on top.
+** Draws the texture of the current world (Life or Lenia) at the current zoom,
+** centred in the window and moved by the camera (see get_view). Draws it 4
+** times (at its position, then one world size to the left, up, and up-left)
+** so the wrapping world covers the window without gaps. In Life, adds the grid
+** lines from GAP_MIN pixels per cell. Then draws the selection outline on top.
 */
-void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
+void	draw_texture(t_event *data, int out_w, int out_h)
 {
 	SDL_Renderer	*ren;
 	SDL_Texture		*tex;
 	SDL_FRect		r;
+	t_view			v;
 
 	ren = *get_renderer();
 	tex = *get_texture();
-	r.w = (float)grid->w * data->current_cell_size;
-	r.h = (float)grid->h * data->current_cell_size;
-	r.x = SDL_floorf((out_w - r.w) / 2 + wrap_pos(0, data->cam_x, r.w));
-	r.y = SDL_floorf((out_h - r.h) / 2 + wrap_pos(0, data->cam_y, r.h));
+	v = get_view(data, out_w, out_h);
+	r = (SDL_FRect){v.x, v.y, v.w * v.cs, v.h * v.cs};
 	SDL_RenderTexture(ren, tex, NULL, &r);
 	r.x -= r.w;
 	SDL_RenderTexture(ren, tex, NULL, &r);
@@ -130,7 +128,7 @@ void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
 	SDL_RenderTexture(ren, tex, NULL, &r);
 	r.x += r.w;
 	SDL_RenderTexture(ren, tex, NULL, &r);
-	if (data->current_cell_size >= GAP_MIN)
+	if (!data->lenia && data->current_cell_size >= GAP_MIN)
 		draw_gaps(data, &r, out_w, out_h);
-	draw_selection(data, &r);
+	draw_selection(data, &r, v.cs);
 }

@@ -61,30 +61,39 @@ bool	select_area(t_event *data, SDL_Event *event)
 }
 
 /*
-** Turns the selection rectangle (two window positions) into the grid area it
-** covers, written to area. The corner with the smaller x and y gives the
-** top-left cell and the other corner the bottom-right one, both included. The
-** size is counted modulo the grid size, so a selection crossing the grid's
-** edge works: from column W - 2 to column 1, the width is 4.
+** Turns the selection rectangle (two window positions) into the area of the
+** current world (Life grid or Lenia) it covers, written to area. The corner
+** with the smaller x and y gives the top-left cell and the other corner the
+** bottom-right one, both included. The size is counted modulo the world's
+** size, so a selection crossing the edge works: from column W - 2 to column 1,
+** the width is 4.
 */
 static void	selection_area(t_event *data, t_area *area)
 {
-	t_grid	*grid;
+	size_t	w;
+	size_t	h;
 	size_t	x1;
 	size_t	y1;
 
-	grid = *grid_self();
+	w = (*grid_self())->w;
+	h = (*grid_self())->h;
+	if (data->lenia)
+	{
+		w = (*lenia_self())->w;
+		h = (*lenia_self())->h;
+	}
 	screen_to_cell(data, SDL_min(data->sel_start.x, data->sel_end.x),
 			SDL_min(data->sel_start.y, data->sel_end.y), &area->x, &area->y);
 	screen_to_cell(data, SDL_max(data->sel_start.x, data->sel_end.x),
 			SDL_max(data->sel_start.y, data->sel_end.y), &x1, &y1);
-	area->w = (x1 + grid->w - area->x) % grid->w + 1;
-	area->h = (y1 + grid->h - area->y) % grid->h + 1;
+	area->w = (x1 + w - area->x) % w + 1;
+	area->h = (y1 + h - area->y) % h + 1;
 }
 
 /*
-** Copies the finished selection into the clipboard and hides the rectangle.
-** Does nothing if there is no selection. If the copy can't be allocated, the
+** Copies the finished selection of the current world (Life cells, or Lenia
+** values stored as bytes) into the clipboard and hides the rectangle. Does
+** nothing if there is no selection. If the copy can't be allocated, the
 ** clipboard keeps what it had. Each copy takes new memory from the arena,
 ** only freed when the program exits.
 */
@@ -92,11 +101,16 @@ void	copy_selection(t_event *data)
 {
 	t_area		area;
 	t_pattern	copy;
+	t_error		error;
 
 	if (!data->has_sel)
 		return ;
 	selection_area(data, &area);
-	if (pattern_from_area(area, &copy) == no_error)
+	if (data->lenia)
+		error = lenia_from_area(area, &copy);
+	else
+		error = pattern_from_area(area, &copy);
+	if (error == no_error)
 	{
 		*clipboard() = copy;
 		SDL_Log("Copied %zu x %zu cells", copy.w, copy.h);
@@ -105,9 +119,10 @@ void	copy_selection(t_event *data)
 }
 
 /*
-** Pastes the clipboard into the grid with its top-left corner on the cell
-** under the mouse, replacing the cells under it. The pattern wraps at the
-** grid's edges. Does nothing if nothing has been copied yet.
+** Pastes the clipboard into the current world (Life grid or Lenia) with its
+** top-left corner on the cell under the mouse, replacing the cells under it.
+** The pattern wraps at the world's edges. Does nothing if nothing has been
+** copied yet.
 */
 void	paste_at_mouse(t_event *data)
 {
@@ -122,5 +137,8 @@ void	paste_at_mouse(t_event *data)
 		return ;
 	SDL_GetMouseState(&mx, &my);
 	screen_to_cell(data, mx, my, &cx, &cy);
-	pattern_stamp(clip, cx, cy);
+	if (data->lenia)
+		lenia_stamp(clip, cx, cy);
+	else
+		pattern_stamp(clip, cx, cy);
 }

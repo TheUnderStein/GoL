@@ -16,6 +16,7 @@ SRCS		= \
 				src/lenia/kernel.c \
 				src/lenia/lenia.c \
 				src/lenia/step.c \
+				src/lenia/lenia_pattern.c \
 				src/lenia/lenia_render.c \
 				src/pattern/pattern.c \
 				src/pattern/rle_load.c \

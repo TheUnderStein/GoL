@@ -26,11 +26,20 @@
 # include "parser.h"
 # include "event.h"
 # include "life.h"
+# include "lenia.h"
 
 typedef enum e_render_type {
 	WINDOW,
 	RENDERER,
 } t_render_type;
+
+typedef struct s_view {
+	size_t	w;
+	size_t	h;
+	float	cs;
+	float	x;
+	float	y;
+}	t_view;
 
 typedef struct s_pixels {
 	void	*pixels;
@@ -99,7 +108,7 @@ float			cell_brightness(t_grid *grid, size_t i, Uint64 now);
 /* Pixel of colour col at brightness b (0 to 1). */
 Uint32			shade(Uint32 col, float b);
 
-/* Draws one Lenia frame stretched over the whole window. */
+/* Draws one Lenia frame at the camera's position and zoom. */
 t_error			lenia_render(t_event *data);
 
 /* Draws and shows one frame of the grid. */
@@ -108,11 +117,14 @@ t_error			render_cells(t_event *data, Uint64 now);
 /* Clears the frame to grey. */
 t_error			set_background(void);
 
-/* Draws the wrapping grid at the camera's position and zoom. */
-void			draw_texture(t_event *data, t_grid *grid, int out_w, int out_h);
+/* Draws the wrapping world at the camera's position and zoom. */
+void			draw_texture(t_event *data, int out_w, int out_h);
 
 /* pos moved by cam, wrapped into [0, size). */
 float			wrap_pos(float pos, float cam, float size);
+
+/* Size (cells), cell size (pixels) and screen origin of the current world. */
+t_view			get_view(t_event *data, int out_w, int out_h);
 
 /* Grid cell under a window position; always true. */
 bool			screen_to_cell(t_event *data, float mx, float my,

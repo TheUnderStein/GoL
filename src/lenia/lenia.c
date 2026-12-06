@@ -51,3 +51,47 @@ void	lenia_randomize(int size, int density)
 	}
 }
 
+/*
+** Sets every cell of the world back to 0 at once.
+*/
+void	lenia_clear(void)
+{
+	t_lenia	*lenia;
+
+	lenia = *lenia_self();
+	SDL_memset(lenia->cells, 0, lenia->w * lenia->h * sizeof(float));
+}
+
+/*
+** Paints a disc of radius LENIA_BRUSH cells centred on (cx, cy), wrapping
+** round the world's edges. In draw mode each cell gets a random value between
+** 0 and 1, like a small soup that new structures can grow from; in erase mode
+** each cell is set to 0.
+*/
+void	lenia_brush(size_t cx, size_t cy, bool erase)
+{
+	t_lenia	*lenia;
+	size_t	i;
+	int		dx;
+	int		dy;
+
+	lenia = *lenia_self();
+	dy = -LENIA_BRUSH;
+	while (dy <= LENIA_BRUSH)
+	{
+		dx = -LENIA_BRUSH;
+		while (dx <= LENIA_BRUSH)
+		{
+			if (dx * dx + dy * dy <= LENIA_BRUSH * LENIA_BRUSH)
+			{
+				i = (cy + lenia->h + dy) % lenia->h * lenia->w
+					+ (cx + lenia->w + dx) % lenia->w;
+				lenia->cells[i] = 0;
+				if (!erase)
+					lenia->cells[i] = SDL_randf();
+			}
+			dx++;
+		}
+		dy++;
+	}
+}

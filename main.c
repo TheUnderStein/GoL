@@ -133,6 +133,7 @@ int	main(int argc, char **argv)
 	if (parse_args(argc, argv, &cfg) != no_error)
 		return (1);
 	ev = event_init();
+	ev.lenia = cfg.lenia;
 	if (game_init(&cfg) != no_error)
 		return (render_cleanup(), gc_cleanup(), 1);
 	last_step = SDL_GetTicks();

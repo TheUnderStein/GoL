@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 15:13:37 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 20:19:22 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 20:40:37 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,14 +16,16 @@
 # include "dependencies.h"
 # include "error.h"
 # include "gc.h"
+# include "pattern.h"
 
 # define LENIA_SCALE	4
-# define LENIA_R		16
+# define LENIA_R		13
 # define LENIA_MS		16
 # define LENIA_MU		0.15f
 # define LENIA_SIGMA	0.015f
 # define LENIA_DT		0.1f
-# define LENIA_BETA		{0.5f, 1.0f, 0.25f}
+# define LENIA_BRUSH	6
+# define LENIA_BETA		{1.0f}
 
 typedef struct	s_kcell {
 	int		dx;
@@ -57,5 +59,17 @@ void	lenia_randomize(int size, int density);
 
 /* Advances the world by one step (growth over the ring kernel). */
 void	lenia_step(void);
+
+/* Sets every cell back to 0. */
+void	lenia_clear(void);
+
+/* Paints a disc of noise (or of 0 when erasing) centred on (cx, cy). */
+void	lenia_brush(size_t cx, size_t cy, bool erase);
+
+/* Copies a wrapped rectangle of the world into out (values as bytes). */
+t_error	lenia_from_area(t_area area, t_pattern *out);
+
+/* Writes p into the world at (x, y), replacing the values under it. */
+void	lenia_stamp(t_pattern *p, size_t x, size_t y);
 
 #endif

@@ -44,9 +44,21 @@ static void	toggle_fullscreen(SDL_Window *win)
 }
 
 /*
+** Empties the current world at once: the Lenia world in Lenia mode, the Life
+** grid otherwise.
+*/
+static void	clear_world(t_event *data)
+{
+	if (data->lenia)
+		lenia_clear();
+	else
+		grid_clear();
+}
+
+/*
 ** Reacts to a key press: Esc quits, Space plays or pauses, C picks the next
 ** colour, R restarts, N advances one generation, T switches between draw and
-** erase mode, F toggles fullscreen, E clears the grid and G switches the grid
+** erase mode, F toggles fullscreen, E clears the world and G switches the grid
 ** lines between grey and black. T, F, E and G ignore auto-repeat when the key
 ** is held. Events that aren't key presses are ignored.
 */
@@ -74,7 +86,7 @@ void	handle_key(t_event *data, SDL_Event *event)
 	else if (key == SDLK_F)
 		toggle_fullscreen(SDL_GetWindowFromEvent(event));
 	else if (key == SDLK_E)
-		grid_clear();
+		clear_world(data);
 	else if (key == SDLK_G)
 		data->grey_gaps = !data->grey_gaps;
 }

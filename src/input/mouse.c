@@ -35,8 +35,9 @@ static void	update_painting(t_event *data, SDL_Event *event)
 ** Draws or erases cells with the left button while paused, as long as drawing
 ** is on (see update_painting). The button state that SDL reports with motion
 ** isn't used: on macOS it is also set while the window is dragged by its title
-** bar, which would draw cells. Cells become alive in draw mode and dead in
-** erase mode.
+** bar, which would draw cells. In Life, works only while paused: cells become
+** alive in draw mode and dead in erase mode. In Lenia, also works while
+** playing, and paints with the round brush (see lenia_brush).
 */
 void	paint(t_event *data, SDL_Event *event)
 {
@@ -56,7 +57,12 @@ void	paint(t_event *data, SDL_Event *event)
 		x = event->button.x;
 		y = event->button.y;
 	}
-	if (data->pause && screen_to_cell(data, x, y, &cx, &cy))
+	if ((!data->pause && !data->lenia)
+		|| !screen_to_cell(data, x, y, &cx, &cy))
+		return ;
+	if (data->lenia)
+		lenia_brush(cx, cy, data->erase);
+	else
 		set_cell(cx, cy, data->erase ? DEAD : ALIVE, SDL_GetTicks());
 }
 
