@@ -1,25 +1,89 @@
-# GoLL-Paper
+<p align="center">
+  <img src="GoL.png" alt="GoLL-Paper icon" width="140">
+</p>
+
+<h1 align="center">GoLL-Paper</h1>
+
+<p align="center">
+  <em>A living wallpaper of cellular automata: Game of Life, Life-like rules and Lenia.</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/language-C-00599C?logo=c&logoColor=white" alt="C">
+  <img src="https://img.shields.io/badge/SDL-3-1d4ed8" alt="SDL3">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-555555" alt="macOS | Linux">
+  <img src="https://img.shields.io/badge/style-42%20Norm-000000" alt="42 Norm">
+</p>
+
+<p align="center">
+  <a href="#compile">Compile</a> ·
+  <a href="#run">Run</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#rules">Rules</a> ·
+  <a href="#lenia">Lenia</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
+---
 
 A living wallpaper of cellular automata, written in C with SDL3: Conway's
 Game of Life and other Life-like rules, on a grid that wraps around at the
-edges. You can pan, zoom, draw cells with the mouse, copy and paste patterns,
-pick the rule, and save and load patterns as RLE files.
+edges. It also has a **Lenia** mode, a continuous cousin of Life where cells
+hold smooth values instead of dead/alive, giving soft, organic shapes.
 
-The name mixes GoL (Game of Life), L (Lenia, planned) and wallpaper.
+The name mixes **GoL** (Game of Life), **L** (Lenia) and wall**paper**.
 
-## Requirements
+<a id="features"></a>
 
-- `cc`, `make` and `git` (on macOS: `xcode-select --install`)
-- `cmake`, to build SDL3 (on macOS: `brew install cmake`)
+## ✨ Features
 
-## Compile
+- 🧬 **Any Life-like rule**: Conway's Life by default, or any `B/S` rule
+  such as HighLife, Seeds or Day & Night ([31 listed](#rules))
+- 🌊 **Lenia mode**: smooth, continuous creatures and textures
+- 🌍 **Endless world**: the grid wraps around at the edges, and so does the view
+- 🔍 **Camera**: pan with the keys or the mouse, zoom with the wheel
+- ✏️ **Drawing**: draw and erase cells with the mouse
+- 📋 **Copy and paste**: select a rectangle with `Shift` + drag, then `Cmd`+`C` / `Cmd`+`V`
+- 💾 **Save and load**: standard RLE files, compatible with other Life programs
+- 🎨 **Colours**: 9 colours plus a flowing rainbow, and fading trails for dying cells
+
+---
+
+<a id="quick-start"></a>
+
+## 🚀 Quick start
+
+```sh
+make
+./gollpaper 60 30          # Conway's Life
+./gollpaper B36/S23 60 30  # HighLife
+./gollpaper lenia 60 50    # Lenia
+```
+
+Press <kbd>Space</kbd> to play.
+
+---
+
+<a id="requirements"></a>
+
+## 📦 Requirements
+
+- 🛠️ `cc`, `make` and `git` (on macOS: `xcode-select --install`)
+- 🧱 `cmake`, to build SDL3 (on macOS: `brew install cmake`)
+
+---
+
+<a id="compile"></a>
+
+## 🔨 Compile
 
 ```sh
 make
 ```
 
-The first `make` downloads SDL3 into `dependencies/` and builds it there,
-which takes a few minutes. Later builds only recompile the game.
+> [!NOTE]
+> The first `make` downloads SDL3 into `dependencies/` and builds it there,
+> which takes a few minutes. Later builds only recompile the game.
 
 On macOS, `make` also gives the `gollpaper` file the `GoL.png` icon in Finder.
 
@@ -32,14 +96,19 @@ Other rules:
 | `make re`        | `fclean` + `make`                                |
 | `make distclean` | `fclean` + removes the SDL3 build (slow rebuild) |
 
-## Run
+---
+
+<a id="run"></a>
+
+## ▶️ Run
 
 ```sh
-./gollpaper [rule] <size> <density>
+./gollpaper [rule | lenia] <size> <density>
 ```
 
 - `rule` (optional): the rule to play, written `B<digits>/S<digits>` (see
   [Rules](#rules)). Without it, the game plays Conway's Life, `B3/S23`.
+  Write `lenia` instead of a rule to start in Lenia mode.
 - `size`: side, in cells, of the random square placed in the middle of the
   grid at the start. If it's bigger than the grid, it's reduced to fit.
 - `density`: percentage of the cells in that square that start alive
@@ -53,76 +122,101 @@ Conway's rules, then with HighLife:
 ./gollpaper B36/S23 60 30
 ```
 
+And a Lenia soup, 60×60 Lenia cells with about half of them seeded:
+
+```sh
+./gollpaper lenia 60 50
+```
+
 With the wrong number of arguments, the program exits without opening a
 window. With an invalid rule, it prints how to write one and exits.
 
-The game starts **paused**: press `Space` to play.
+> [!TIP]
+> The game starts **paused**, so you can draw first. Press `Space` to play.
 
-Keep `GoL.png` in the same folder as `gollpaper`: the window and Dock icon are
-loaded from there.
+> [!NOTE]
+> Keep `GoL.png` in the same folder as `gollpaper`: the window and Dock icon
+> are loaded from there.
 
-## Controls
+---
 
-### Simulation
+<a id="controls"></a>
+
+## 🎮 Controls
+
+### ⏯️ Simulation
 
 | Key     | Action                                                        |
 |---------|---------------------------------------------------------------|
-| `Space` | play / pause                                                  |
-| `N`     | while paused: advance one generation                          |
-| `R`     | restart with a new random square (same size and density)      |
-| `E`     | clear the whole grid                                          |
-| `Esc`   | quit (closing the window works too)                           |
+| <kbd>Space</kbd> | play / pause                                                  |
+| <kbd>N</kbd>     | while paused: advance one generation                          |
+| <kbd>R</kbd>     | restart with a new random square (same size and density)      |
+| <kbd>E</kbd>     | clear the whole world (Life grid or Lenia)                    |
+| <kbd>Esc</kbd>   | quit (closing the window works too)                           |
 
-### Drawing (only while paused)
+### ✏️ Drawing
 
 | Input                   | Action                                           |
 |-------------------------|--------------------------------------------------|
-| Left click / left drag  | draw: every cell under the cursor becomes alive  |
-| `T`                     | switch between draw mode and erase mode (erase kills the cells under the cursor) |
+| 🖱️ Left click / drag    | draw: every cell under the cursor becomes alive  |
+| <kbd>T</kbd>                     | switch between draw mode and erase mode (erase kills the cells under the cursor) |
 
 The game starts in draw mode. Moving the mouse very fast can skip cells.
 
-### Copy and paste
+In Life, drawing only works while paused. In Lenia it also works while
+playing, and paints with a round brush (6 Lenia cells across the radius):
+draw mode sprays random values, a small soup that new shapes can grow
+from, and erase mode empties the disc.
+
+### 📋 Copy and paste
 
 | Input                    | Action                                                |
 |--------------------------|-------------------------------------------------------|
-| `Shift` + left drag      | select a rectangle of cells (yellow outline)          |
-| Left click               | hide the selection (without drawing a cell)           |
-| `Cmd`+`C` (`Ctrl`+`C`)   | copy the selection and hide it                        |
-| `Cmd`+`V` (`Ctrl`+`V`)   | paste, with the top-left corner on the cell under the mouse |
+| <kbd>Shift</kbd> + 🖱️ left drag | select a rectangle of cells (yellow outline)          |
+| 🖱️ Left click            | hide the selection (without drawing a cell)           |
+| <kbd>Cmd</kbd>+<kbd>C</kbd> (<kbd>Ctrl</kbd>+<kbd>C</kbd>)   | copy the selection and hide it                        |
+| <kbd>Cmd</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>V</kbd>)   | paste, with the top-left corner on the cell under the mouse |
 
 The outline snaps to the cell borders, so it shows exactly the cells that
 get copied. A selection can cross the grid's edge, and pasted patterns wrap
 around it too. Pasting replaces the cells underneath, dead ones included.
-Copy and paste work while playing too.
+Copy and paste work while playing too, and in Lenia mode as well (values are
+copied with 256 levels of precision, which can't be seen).
 
 The selection is kept as a position on the screen: if you pan or zoom while
-it's showing, it stays in place and the grid moves under it, and `Cmd`+`C`
+it's showing, it stays in place and the grid moves under it, and <kbd>Cmd</kbd>+<kbd>C</kbd>
 copies whatever is under it at that moment.
 
-### View
+### 🔍 View
 
 | Input                         | Action                                     |
 |-------------------------------|--------------------------------------------|
-| `W` `A` `S` `D` or arrow keys | pan the view                               |
-| Right click + drag            | drag the grid around                       |
-| Mouse wheel                   | zoom in / out (cells from 2 to 50 pixels)  |
-| `F`                           | toggle fullscreen                          |
-| `G`                           | grid lines: black / dark grey              |
-| `C`                           | next colour: white, red, orange, yellow, green, cyan, blue, purple, pink, rainbow |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys | pan the view                               |
+| 🖱️ Right click + drag         | drag the grid around                       |
+| 🖱️ Mouse wheel                | zoom in / out (cells from 2 to 50 pixels)  |
+| <kbd>F</kbd>                           | toggle fullscreen                          |
+| <kbd>G</kbd>                           | grid lines: black / dark grey              |
+| <kbd>C</kbd>                           | next colour: white, red, orange, yellow, green, cyan, blue, purple, pink, rainbow |
 
-`W` `A` `S` `D` are read by position on the keyboard, so on an AZERTY
-keyboard they are `Z` `Q` `S` `D`. They don't move the view while `Ctrl` or
-`Cmd` is held.
+<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> are read by position on the keyboard, so on an AZERTY
+keyboard they are <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd>. They don't move the view while <kbd>Ctrl</kbd> or
+<kbd>Cmd</kbd> is held.
 
-### Files
+### 💾 Files
 
 | Input                             | Action                                |
 |-----------------------------------|---------------------------------------|
-| `Cmd`+`S` (`Ctrl`+`S`)            | save the live cells to a new RLE file |
-| Drop an `.rle` file on the window | load it (see below)                   |
+| <kbd>Cmd</kbd>+<kbd>S</kbd> (<kbd>Ctrl</kbd>+<kbd>S</kbd>)            | save the live cells to a new RLE file |
+| 📂 Drop an `.rle` file on the window | load it (see below)                   |
 
-## Saving and loading
+> [!NOTE]
+> Saving and loading only work in Life mode for now.
+
+---
+
+<a id="saving-and-loading"></a>
+
+## 💾 Saving and loading
 
 Patterns are saved in the RLE format, the standard text format for Life
 patterns, so files from GoLL-Paper open in other Life programs (like Golly)
@@ -148,7 +242,11 @@ play. If the file has a rule (`rule = B36/S23` in its header), the game
 switches to it; otherwise the current rule is kept. A file that isn't valid
 RLE, or is bigger than the grid, is ignored and the grid stays as it was.
 
-## Rules
+---
+
+<a id="rules"></a>
+
+## 📜 Rules
 
 A rule says, for each number of live neighbours (0 to 8), whether a dead
 cell is **b**orn and whether a live cell **s**urvives:
@@ -166,7 +264,7 @@ lowercase.
 ./gollpaper B3678/S34678 300 50
 ```
 
-### Some to start with
+### 🌱 Some to start with
 
 | Name               | Rule            | What to expect                                   |
 |--------------------|-----------------|--------------------------------------------------|
@@ -181,7 +279,10 @@ lowercase.
 Use a large, dense square (for example `300 50`) for rules that need many
 cells to get going, and a small one (`10 50`) for explosive ones like Seeds.
 
-### More rules
+### 📚 More rules
+
+<details>
+<summary>Show all 31 rules</summary>
 
 | Name               | Rule                 |
 |--------------------|----------------------|
@@ -217,13 +318,108 @@ cells to get going, and a small one (`10 50`) for explosive ones like Seeds.
 | Vote               | `B5678/S45678`       |
 | Vote 4/5           | `B4678/S35678`       |
 
-**Rules with `B0`**, like AntiLife, bring every empty cell to life: after one
-generation the whole grid is lit. AntiLife then plays Conway's Life in
-negative, with dark patterns on a lit background. A `B0` rule without `S8`
-would go further and make the whole screen flash on and off every
-generation, so avoid writing one if flashing lights bother you.
+</details>
 
-## How it works
+> [!WARNING]
+> **Rules with `B0`**, like AntiLife, bring every empty cell to life: after
+> one generation the whole grid is lit. AntiLife then plays Conway's Life in
+> negative, with dark patterns on a lit background. A `B0` rule without `S8`
+> would go further and make the whole screen **flash** on and off every
+> generation, so avoid writing one if flashing lights bother you.
+
+---
+
+<a id="lenia"></a>
+
+## 🌊 Lenia
+
+[Lenia](https://en.wikipedia.org/wiki/Lenia), created by Bert Chan, is a
+continuous version of Life:
+
+- **Each cell holds a value** from 0 (empty) to 1 (full), shown as
+  brightness.
+- **Neighbours are weighted by a ring.** Instead of counting its 8
+  neighbours, each cell takes a weighted average of the cells around it, up
+  to a radius R. The weights form a soft ring: cells at mid-distance count
+  most.
+- **Growth:** that average goes through a bell-shaped function. Close to the
+  ideal value μ, the cell grows; far from it, it shrinks. σ sets how
+  tolerant it is. It plays the part of Life's "2 or 3 neighbours" rule.
+- **Each step,** every value changes by a small amount (dt) in that
+  direction and stays between 0 and 1.
+
+Start it with `./gollpaper lenia <size> <density>`. The soup is `size` Lenia
+cells wide, and each cell has a `density`% chance of starting with a random
+value. Press `Space` to play and `R` for a new soup.
+
+What's different from Life:
+
+- **Cells are bigger:** one Lenia cell covers 4×4 pixels when zoomed out,
+  and is drawn with smooth scaling, so zooming in shows soft gradients
+  rather than blocks. There are no grid lines.
+- **Colours:** the usual colours set the tint, and rainbow mode colours
+  cells by value, from blue (low) to red (high), like a heat map.
+- **Speed:** up to one step per frame.
+
+### ⚙️ Settings
+
+The settings are in `include/lenia.h` (recompile with `make` after changing
+them):
+
+| Setting       | Now       | Meaning                                              |
+|---------------|-----------|------------------------------------------------------|
+| `LENIA_SCALE` | `4`       | pixels per Lenia cell; smaller = bigger world        |
+| `LENIA_R`     | `13`      | kernel radius in cells; creatures scale with it      |
+| `LENIA_MU`    | `0.15f`   | ideal neighbourhood value (μ)                        |
+| `LENIA_SIGMA` | `0.015f`  | growth tolerance (σ)                                 |
+| `LENIA_DT`    | `0.1f`    | change per step; smaller = smoother and slower       |
+| `LENIA_BETA`  | `{1.0f}`  | ring strengths, from the centre out; `{1.0f}` is one ring |
+| `LENIA_MS`    | `16`      | minimum time between steps, in ms                    |
+| `LENIA_BRUSH` | `6`       | brush radius, in Lenia cells                         |
+
+> [!NOTE]
+> The current values are those of **Orbium**, Lenia's best-known creature, a
+> glider-like shape. These settings let it live, but random soups almost
+> never form one: they usually either die out or grow into a moving striped
+> texture. Placing Orbium itself will need loading Lenia patterns, which
+> isn't there yet.
+
+Things to try:
+
+- **σ:** below about 0.013 soups die; above it they spread. Small changes
+  matter.
+- **More rings:** `{1.0f, 0.5f}` gives a field of dots and short dashes,
+  `{0.5f, 1.0f, 0.25f}` rippling waves. Rings need a bigger R (16 to 20).
+- **Bigger, slower shapes:** raise μ and σ together, keeping σ at about
+  μ / 10.
+
+### ⚡ Performance
+
+<details>
+<summary>How Lenia stays fast</summary>
+
+Each step, every cell sums about 530 weighted neighbours (with R = 13). To
+keep this fast, the world is first copied into a buffer with a border of R
+cells taken from the opposite edges, so reading neighbours never needs
+wrapping. Then the sums are computed one whole row at a time, which lets the
+compiler process several cells per instruction. A step takes about 3 ms at
+427×276 cells and about 12 ms at full Life resolution (`LENIA_SCALE` 2), on
+one core.
+
+</details>
+
+---
+
+<a id="how-it-works"></a>
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A[Events<br/>keys, mouse, files] --> B[Update<br/>Life generation or Lenia step]
+    B --> C[Draw<br/>texture through the camera]
+    C --> A
+```
 
 - **The grid** has one cell for every 2×2 pixels of your screen (for
   example 855×553 cells on a 1710×1107 screen) and never changes size. The
@@ -247,16 +443,37 @@ generation, so avoid writing one if flashing lights bother you.
 - **Memory**: everything is allocated through an arena allocator and freed
   at once when the program exits.
 
-## Project layout
+---
+
+<a id="project-layout"></a>
+
+## 🗂️ Project layout
 
 | Path            | Contents                                              |
 |-----------------|-------------------------------------------------------|
 | `main.c`        | setup and the main loop                               |
 | `src/parser/`   | command-line arguments and rule parsing               |
 | `src/life/`     | the grid (`grid.c`) and the rules (`rules.c`)         |
+| `src/lenia/`    | Lenia: kernel, world, step, brush, copy and drawing   |
 | `src/pattern/`  | patterns, and saving and loading them as RLE          |
 | `src/render/`   | SDL window setup and drawing                          |
 | `src/input/`    | keyboard and mouse events, shortcuts, copy and paste  |
 | `src/gc/`       | the arena allocator                                   |
 | `include/`      | headers                                               |
 | `GoL.png`       | the program's icon                                    |
+
+---
+
+<a id="credits"></a>
+
+## 🙏 Credits
+
+- **Game of Life** by John Horton Conway (1970).
+- **Lenia** by Bert Wang-Chak Chan ([paper](https://arxiv.org/abs/1812.05433)).
+- Built with [SDL3](https://libsdl.org).
+
+---
+
+<p align="center">
+  Made by <a href="https://github.com/TheUnderStein">TheUnderStein</a>
+</p>
