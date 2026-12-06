@@ -20,17 +20,27 @@ static t_pattern *clipboard(void)
 	return (&clip);
 }
 
+/*
+** Handles the selection rectangle. A left click hides the current selection
+** without drawing; with Shift held it also starts a new one at the cursor.
+** Moving the mouse stretches it, and releasing the button finishes it (it
+** stays shown until it's copied). Positions are kept in window coordinates.
+** Returns true if the event was used for the selection, so that paint doesn't
+** draw cells at the same time.
+*/
 bool	select_area(t_event *data, SDL_Event *event)
 {
+	bool	had_sel;
+
 	if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN
-			&& event->button.button == SDL_BUTTON_LEFT
-			&& (SDL_GetModState() & SDL_KMOD_SHIFT))
+		&& event->button.button == SDL_BUTTON_LEFT)
 	{
-		data->selecting = true;
+		had_sel = data->has_sel;
 		data->has_sel = false;
+		data->selecting = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
 		data->sel_start = (SDL_FPoint){event->button.x, event->button.y};
 		data->sel_end = data->sel_start;
-		return (true);
+		return (data->selecting || had_sel);
 	}
 	if (!data->selecting)
 		return (false);

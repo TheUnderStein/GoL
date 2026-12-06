@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   draw.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 03:29:18 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 02:30:59 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,6 +71,32 @@ static void	draw_gaps(t_event *data, SDL_FRect *r, int out_w, int out_h)
 	}
 }
 
+static void	draw_selection(t_event *data, SDL_FRect *grid)
+{
+	SDL_Renderer	*ren;
+	SDL_FRect		sel;
+	SDL_FPoint		a;
+	SDL_FPoint		b;
+	float			cs;
+
+	if (!data->selecting && !data->has_sel)
+		return ;
+	ren = *get_renderer();
+	cs = data->current_cell_size;
+	SDL_RenderCoordinatesFromWindow(ren,
+		SDL_min(data->sel_start.x, data->sel_end.x),
+		SDL_min(data->sel_start.y, data->sel_end.y), &a.x, &a.y);
+	SDL_RenderCoordinatesFromWindow(ren,
+		SDL_max(data->sel_start.x, data->sel_end.x),
+		SDL_max(data->sel_start.y, data->sel_end.y), &b.x, &b.y);
+	sel.x = grid->x + SDL_floorf((a.x - grid->x) / cs) * cs;
+	sel.y = grid->y + SDL_floorf((a.y - grid->y) / cs) * cs;
+	sel.w = grid->x + (SDL_floorf((b.x - grid->x) / cs) + 1) * cs - sel.x;
+	sel.h = grid->y + (SDL_floorf((b.y - grid->y) / cs) + 1) * cs - sel.y;
+	SDL_SetRenderDrawColor(ren, 255, 220, 0, 255);
+	SDL_RenderRect(ren, &sel);
+}
+
 /*
 ** Draws the cell texture at the current zoom, centred in the window and moved
 ** by the camera. Draws it 4 times (at its position, then one grid size to the
@@ -98,4 +124,5 @@ void	draw_texture(t_event *data, t_grid *grid, int out_w, int out_h)
 	SDL_RenderTexture(ren, tex, NULL, &r);
 	if (data->current_cell_size >= GAP_MIN)
 		draw_gaps(data, &r, out_w, out_h);
+	draw_selection(data, &r);
 }
