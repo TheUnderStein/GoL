@@ -7,3 +7,6 @@ dependencies/
 
 # macOS
 .DS_Store
+
+# rle files
+*.rle
