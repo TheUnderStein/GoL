@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 19:29:08 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 01:12:35 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 01:45:35 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,5 +56,9 @@ void	zoom(t_event *data, float wheel);
 
 /* Moves the camera while the right button is held. */
 void	drag_camera(t_event *data, SDL_Event *event);
+
+bool	select_area(t_event *data, SDL_Event *event);
+
+void	copy_selection(t_event *data);
 
 #endif
