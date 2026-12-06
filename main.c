@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 16:11:30 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 01:07:45 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 18:29:58 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include "render.h"
 #include "parser.h"
 #include "event.h"
+#include "lenia.h"
 
 /*
 ** Returns the input state the game starts with: running, paused, in draw mode,
@@ -60,11 +61,32 @@ static t_error	game_init(t_data *cfg)
 	h = cfg->height / CELL_MIN;
 	if (grid_init(w, h, cfg->birth, cfg->survive) != no_error)
 		return (alloc_error);
+	cfg->step_ms = STEP_MS;
+	if (cfg->lenia)
+	{
+		cfg->step_ms = LENIA_MS;
+		return (lenia_setup(cfg));
+	}
 	if (texture_init(w, h) != no_error)
 		return (init_error);
 	srand(time(NULL));
 	grid_randomize(cfg->size, cfg->density);
 	return (no_error);
+}
+
+static void	sim_advance(t_data *cfg, bool reset, Uint64 now)
+{
+	if (reset && cfg->lenia)
+		lenia_randomize(cfg->size, cfg->density);
+	else if (reset)
+	{
+		grid_clear();
+		grid_randomize(cfg->size, cfg->density);
+	}
+	else if (cfg->lenia)
+		lenia_step();
+	else
+		grid_step(now);
 }
 
 /*
@@ -78,20 +100,19 @@ static void	game_update(t_event *ev, t_data *cfg, Uint64 *last_step,
 {
 	if (ev->restart)
 	{
-		grid_clear();
-		grid_randomize(cfg->size, cfg->density);
+		sim_advance(cfg, true, now);
 		*last_step = now;
 		ev->restart = false;
 	}
-	if (ev->pause && ev->next_step && now - *last_step >= STEP_MS)
+	if (ev->pause && ev->next_step && now - *last_step >= cfg->step_ms)
 	{
-		grid_step(now);
-		*last_step += STEP_MS;
+		sim_advance(cfg, false, now);
+		*last_step += cfg->step_ms;
 		ev->next_step = false;
 	}
-	if (!ev->pause && now - *last_step >= STEP_MS)
+	if (!ev->pause && now - *last_step >= cfg->step_ms)
 	{
-		grid_step(now);
+		sim_advance(cfg, false, now);
 		*last_step = now;
 	}
 }
@@ -120,8 +141,10 @@ int	main(int argc, char **argv)
 		now = SDL_GetTicks();
 		event_manager(&ev);
 		game_update(&ev, &cfg, &last_step, now);
-		set_background();
-		render_cells(&ev, now);
+		if (cfg.lenia)
+			lenia_render(&ev);
+		else if (set_background() == no_error)
+			render_cells(&ev, now);
 	}
 	return (render_cleanup(), gc_cleanup(), 0);
 }

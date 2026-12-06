@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 15:13:37 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 17:15:00 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 20:19:22 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,11 +17,13 @@
 # include "error.h"
 # include "gc.h"
 
-# define LENIA_SCALE	8
-# define LENIA_R		13
+# define LENIA_SCALE	4
+# define LENIA_R		16
+# define LENIA_MS		16
 # define LENIA_MU		0.15f
 # define LENIA_SIGMA	0.015f
 # define LENIA_DT		0.1f
+# define LENIA_BETA		{0.5f, 1.0f, 0.25f}
 
 typedef struct	s_kcell {
 	int		dx;
@@ -35,6 +37,8 @@ typedef struct s_lenia {
 	size_t	ksize;
 	float	*cells;
 	float	*next;
+	float	*pad;
+	float	*acc;
 	t_kcell	*kernel;
 }	t_lenia;
 

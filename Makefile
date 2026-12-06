@@ -13,6 +13,10 @@ SRCS		= \
 				src/life/rules.c \
 				src/life/randomize.c \
 				src/parser/parser.c \
+				src/lenia/kernel.c \
+				src/lenia/lenia.c \
+				src/lenia/step.c \
+				src/lenia/lenia_render.c \
 				src/pattern/pattern.c \
 				src/pattern/rle_load.c \
 				src/pattern/rle_save.c \

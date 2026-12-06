@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:25 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 02:31:04 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 18:11:30 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,9 @@ t_error	parse_args(int argc, char **argv, t_data *cfg)
 	cfg->survive = DEFAULT_SURVIVE;
 	if (argc == 4)
 	{
-		if (parse_rule(argv[1], &cfg->birth, &cfg->survive) != no_error)
+		if (SDL_strcmp(argv[1], "lenia") == 0 || SDL_strcmp(argv[1], "Lenia") == 0)
+			cfg->lenia = true;
+		else if (parse_rule(argv[1], &cfg->birth, &cfg->survive) != no_error)
 			return (write(2, "Invalid rule: use "
 					"B<digits>/S<digits>, e.g. B3/S23\n", 51), argument_error);
 		argv++;

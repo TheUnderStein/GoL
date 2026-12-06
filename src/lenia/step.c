@@ -6,12 +6,18 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 15:15:23 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 17:17:16 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 19:50:22 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lenia.h"
 
+/*
+** Lenia's growth function: how much a cell grows given u, the weighted sum
+** of its neighbourhood. Returns +1 when u is exactly LENIA_MU, and falls
+** smoothly towards -1 as u moves away from it (LENIA_SIGMA sets how fast).
+** It plays the part of Life's "2 or 3 neighbours" rule.
+*/
 static float	growth(float u)
 {
 	float	d;
@@ -20,49 +26,88 @@ static float	growth(float u)
 	return (2 * SDL_expf(-d * d / 2) - 1);
 }
 
-static float	convolve(t_lenia *lenia, size_t x, size_t y)
+static void	fill_padding(t_lenia *lenia)
 {
-	t_kcell	*k;
-	size_t	i;
-	long	nx;
-	long	ny;
-	float	sum;
+	size_t	pw;
+	size_t	sy;
+	size_t	x;
+	size_t	y;
 
-	sum = 0;
+	pw = lenia->w + 2 * LENIA_R;
+	y = 0;
+	while (y < lenia->h + 2 * LENIA_R)
+	{
+		sy = (y + lenia->h - LENIA_R) % lenia->h * lenia->w;
+		x = 0;
+		while (x < pw)
+		{
+			lenia->pad[y * pw + x] = lenia->cells[sy
+				+ (x + lenia->w - LENIA_R) % lenia->w];
+			x++;
+		}
+		y++;
+	}
+}
+
+/*
+** Fills lenia->acc with the weighted sum of the neighbourhood of every cell
+** of row y. Loops over the kernel entries and, for each one, adds its weight
+** times the matching shifted row of the padded world. The inner loop reads
+** memory in order with no branch, so the compiler can do several cells per
+** instruction.
+*/
+static void	convolve_row(t_lenia *lenia, size_t y)
+{
+	t_kcell		*k;
+	const float	*src;
+	size_t		pw;
+	size_t		i;
+	size_t		x;
+
+	pw = lenia->w + 2 * LENIA_R;
+	SDL_memset(lenia->acc, 0, lenia->w * sizeof(float));
 	i = 0;
 	while (i < lenia->ksize)
 	{
 		k = &lenia->kernel[i++];
-		nx = (long)x + k->dx;
-		ny = (long)y + k->dy;
-		if (nx < 0)
-			nx += lenia->w;
-		else if (nx >= (long)lenia->w)
-			nx -= lenia->w;
-		if (ny < 0)
-			ny += lenia->h;
-		else if (ny >= (long)lenia->h)
-			ny -= lenia->h;
-		sum += k->w * lenia->cells[ny * lenia->w + nx];
+		src = lenia->pad + (y + LENIA_R + k->dy) * pw + LENIA_R + k->dx;
+		x = 0;
+		while (x < lenia->w)
+		{
+			lenia->acc[x] += k->w * src[x];
+			x++;
+		}
 	}
-	return (sum);
 }
 
+/*
+** Advances the world by one step: every cell's value changes by LENIA_DT
+** times its growth, and is kept between 0 and 1. The new values are written
+** to next (so every cell reads the old ones), then next becomes current.
+*/
 void	lenia_step(void)
 {
 	t_lenia	*lenia;
 	float	*tmp;
 	float	v;
-	size_t	i;
+	size_t	x;
+	size_t	y;
 
 	lenia = *lenia_self();
-	i = 0;
-	while (i < lenia->w * lenia->h)
+	fill_padding(lenia);
+	y = 0;
+	while (y < lenia->h)
 	{
-		v = lenia->cells[i] + LENIA_DT
-			* growth(convolve(lenia, i % lenia->w, i / lenia->w));
-		lenia->next[i] = SDL_clamp(v, 0.0f, 1.0f);
-		i++;
+		convolve_row(lenia, y);
+		x = 0;
+		while (x < lenia->w)
+		{
+			v = lenia->cells[y * lenia->w + x] + LENIA_DT
+				* growth(lenia->acc[x]);
+			lenia->next[y * lenia->w + x] = SDL_clamp(v, 0.0f, 1.0f);
+			x++;
+		}
+		y++;
 	}
 	tmp = lenia->cells;
 	lenia->cells = lenia->next;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42mulhouse.f    +#+  +:+       +#+        */
+/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:36:03 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 02:09:31 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 18:03:54 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include "error.h"
 
 typedef struct s_data {
+	Uint64	step_ms;
 	float	ratio;
 	int		width;
 	int		height;
@@ -24,6 +25,8 @@ typedef struct s_data {
 	int		density;
 	Uint16	birth;
 	Uint16	survive;
+	bool	lenia;
+	
 } t_data;
 
 /* Parses "B<digits>/S<digits>" (e.g. B3/S23) into the two rule masks. */

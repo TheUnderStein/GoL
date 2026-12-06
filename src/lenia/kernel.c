@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 15:14:13 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 16:37:31 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 20:17:36 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,14 +14,27 @@
 
 /*
 ** The kernel's profile along its radius: r goes from 0 (the centre) to 1 (the
-** edge). Returns a smooth bump that is 0 at both ends and peaks at 1 for
-** r = 0.5, so the kernel is a soft ring. Outside (0, 1) it returns 0.
+** edge). The radius is split into one band per value of LENIA_BETA; each band
+** holds a smooth bump (0 at its edges, peaking in its middle) scaled by its
+** value, so the kernel is a set of soft concentric rings. Outside (0, 1) it
+** returns 0.
 */
 static float	kernel_core(float r)
 {
+	static const float	beta[] = LENIA_BETA;
+	int					n;
+	int					i;
+	float				br;
+
+	n = sizeof(beta) / sizeof(*beta);
 	if (r <= 0 || r >= 1)
 		return (0);
-	return (SDL_expf(4 - 1 / (r * (1 - r))));
+	br = r * n;
+	i = (int)br;
+	br -= i;
+	if (br <= 0)
+		return (0);
+	return (beta[i] * SDL_expf(4 - 1 / (br * (1 - br))));
 }
 
 /*
@@ -95,7 +108,10 @@ t_error	lenia_init(size_t w, size_t h)
 	lenia->h = h;
 	lenia->cells = gc_alloc(w * h * sizeof(float));
 	lenia->next = gc_alloc(w * h * sizeof(float));
-	if (!lenia->cells || !lenia->next)
+	lenia->pad = gc_alloc((w + 2 * LENIA_R)
+			* (h + 2 * LENIA_R) * sizeof(float));
+	lenia->acc = gc_alloc(w * sizeof(float));
+	if (!lenia->cells || !lenia->next || !lenia->pad || !lenia->acc)
 		return (alloc_error);
 	*lenia_self() = lenia;
 	return (kernel_init(lenia, LENIA_R));

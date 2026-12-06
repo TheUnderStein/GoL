@@ -23,6 +23,11 @@ t_lenia **lenia_self(void)
     return (&lenia);
 }
 
+/*
+** Clears the world, then fills a size x size square in its centre: each cell
+** has a density% chance of getting a random value between 0 and 1, the
+** others stay 0. size is in Lenia cells and is reduced to fit the world.
+*/
 void	lenia_randomize(int size, int density)
 {
 	t_lenia	*lenia;

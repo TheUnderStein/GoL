@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 17:17:25 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 18:16:43 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,12 @@ t_error			SDL_init(t_data *data);
 /* Creates the w x h texture, one pixel per cell. */
 t_error			texture_init(size_t w, size_t h);
 
+/* Creates the Lenia world and its smooth texture, seeds the first soup. */
+t_error			lenia_setup(t_data *cfg);
+
+/* Fully saturated colour for a hue in degrees (0 to 359), as 0xRRGGBB. */
+Uint32			hue_to_rgb(int h);
+
 /* Rainbow colour of cell (x, y) at time now. */
 Uint32			rainbow(t_grid *grid, size_t x, size_t y, Uint64 now);
 
@@ -92,6 +98,9 @@ float			cell_brightness(t_grid *grid, size_t i, Uint64 now);
 
 /* Pixel of colour col at brightness b (0 to 1). */
 Uint32			shade(Uint32 col, float b);
+
+/* Draws one Lenia frame stretched over the whole window. */
+t_error			lenia_render(t_event *data);
 
 /* Draws and shows one frame of the grid. */
 t_error			render_cells(t_event *data, Uint64 now);
