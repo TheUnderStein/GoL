@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:04:25 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 18:11:30 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/06 23:00:46 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,7 @@ t_error	parse_args(int argc, char **argv, t_data *cfg)
 		return (argument_error);
 	cfg->birth = DEFAULT_BIRTH;
 	cfg->survive = DEFAULT_SURVIVE;
+	cfg->lenia = false;
 	if (argc == 4)
 	{
 		if (SDL_strcmp(argv[1], "lenia") == 0 || SDL_strcmp(argv[1], "Lenia") == 0)
