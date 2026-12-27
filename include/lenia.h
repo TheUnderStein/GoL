@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   lenia.h                                            :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/06 15:13:37 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/27 17:38:30 by adeville         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef LENIA_H
 # define LENIA_H
 
@@ -62,8 +50,8 @@ t_lenia	**lenia_self(void);
 /* Allocates the w x h Lenia world (all cells 0) and its kernel. */
 t_error	lenia_init(size_t w, size_t h);
 
-/* Builds the ring kernel of radius lenia->p.radius; weights sum to 1. */
-t_error	kernel_init(t_lenia *lenia);
+/* Rebuilds the ring kernel of radius lenia->p.radius; weights sum to 1. */
+t_error	kernel_rebuild(t_lenia *lenia);
 
 /* Clears the world and fills a centred size x size square with noise. */
 void	lenia_randomize(int size, int density);

@@ -1,23 +1,11 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   kernel.c                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/06 15:14:13 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/27 17:50:25 by adeville         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "lenia.h"
 
 /*
 ** The kernel's profile along its radius: r goes from 0 (the centre) to 1 (the
-** edge). The radius is split into one band per ring of params (params->rings
-** of them); each band holds a smooth bump (0 at its edges, peaking in its
-** middle) scaled by that ring's beta value, so the kernel is a set of soft
-** concentric rings. Outside (0, 1) it returns 0.
+** edge). The radius is split into one band per value of LENIA_BETA; each band
+** holds a smooth bump (0 at its edges, peaking in its middle) scaled by its
+** value, so the kernel is a set of soft concentric rings. Outside (0, 1) it
+** returns 0.
 */
 static float	kernel_core(const t_lenia_params *params, float r)
 {
@@ -62,13 +50,14 @@ static float	kernel_row(t_lenia *lenia, int dy, int radius)
 }
 
 /*
-** Builds lenia's kernel for the given radius: the list of every offset
+** Builds lenia's kernel for radius lenia->p.radius in ARENA_KERNEL (called by
+** kernel_rebuild, which frees the old one first): the list of every offset
 ** (dx, dy) around a cell with a non-zero weight. The weights are then divided
 ** by their sum so they add up to 1: the weighted sum of a full neighbourhood
 ** is then 1, and of an empty one 0. Returns alloc_error if the list can't be
 ** allocated.
 */
-t_error	kernel_init(t_lenia *lenia)
+static t_error	kernel_init(t_lenia *lenia)
 {
 	int		radius;
 	int		dy;
@@ -76,7 +65,7 @@ t_error	kernel_init(t_lenia *lenia)
 	float	sum;
 
 	radius = lenia->p.radius;
-	lenia->kernel = arena_alloc(ARENA_PERM, (2 * radius + 1) * (2 * radius + 1)
+	lenia->kernel = arena_alloc(ARENA_KERNEL, (2 * radius + 1) * (2 * radius + 1)
 						* sizeof(t_kcell));
 	if (!lenia->kernel)
 		return (alloc_error);
@@ -92,32 +81,47 @@ t_error	kernel_init(t_lenia *lenia)
 }
 
 /*
-** Allocates the w x h Lenia world: the current and next values of every cell,
-** all 0 (the arena zeroes memory), the padded copy and the row accumulator.
-** Its settings (lenia->p) start from the LENIA_ macros; the number of rings is
-** counted from LENIA_BETA. They are set before the padded copy is allocated,
-** since its size depends on the radius. Then stores the world in lenia_self
-** and builds its kernel. Returns alloc_error if an allocation fails.
+** (Re)builds everything that depends on the radius and the rings: frees the
+** old padded copy and kernel (ARENA_KERNEL), allocates a padded copy for the
+** current lenia->p.radius, then builds the kernel. The cells are kept, so it
+** can be called while the world runs, after changing lenia->p.radius or
+** lenia->p.beta. Returns alloc_error on failure.
+*/
+t_error	kernel_rebuild(t_lenia *lenia)
+{
+	arena_clear(ARENA_KERNEL);
+	lenia->pad = arena_alloc(ARENA_KERNEL, (lenia->w + 2 * lenia->p.radius)
+			* (lenia->h + 2 * lenia->p.radius) * sizeof(float));
+	if (!lenia->pad)
+		return (alloc_error);
+	return (kernel_init(lenia));
+}
+
+/*
+** Allocates the w x h Lenia world in ARENA_WORLD: the current and next values
+** of every cell, all 0 (the arena zeroes memory), and the row accumulator.
+** Its settings (lenia->p) start from the LENIA_ macros, the number of rings
+** being counted from LENIA_BETA, so a rebuild resets them. Then stores the
+** world in lenia_self and builds its padded copy and kernel with
+** kernel_rebuild. Returns alloc_error if an allocation fails.
 */
 t_error	lenia_init(size_t w, size_t h)
 {
 	static const float	beta[] = LENIA_BETA;
 	t_lenia	*lenia;
 
-	lenia = arena_alloc(ARENA_PERM, sizeof(*lenia));
+	lenia = arena_alloc(ARENA_WORLD, sizeof(*lenia));
 	if (!lenia)
 		return (alloc_error);
 	lenia->w = w;
 	lenia->h = h;
 	lenia->p = (t_lenia_params){LENIA_R, sizeof(beta) / sizeof(*beta),
 		LENIA_MU, LENIA_SIGMA, LENIA_DT, LENIA_BETA};
-	lenia->cells = arena_alloc(ARENA_PERM, w * h * sizeof(float));
-	lenia->next = arena_alloc(ARENA_PERM, w * h * sizeof(float));
-	lenia->pad = arena_alloc(ARENA_PERM, (w + 2 * lenia->p.radius)
-			* (h + 2 * lenia->p.radius) * sizeof(float));
-	lenia->acc = arena_alloc(ARENA_PERM, w * sizeof(float));
-	if (!lenia->cells || !lenia->next || !lenia->pad || !lenia->acc)
+	lenia->cells = arena_alloc(ARENA_WORLD, w * h * sizeof(float));
+	lenia->next = arena_alloc(ARENA_WORLD, w * h * sizeof(float));
+	lenia->acc = arena_alloc(ARENA_WORLD, w * sizeof(float));
+	if (!lenia->cells || !lenia->next || !lenia->acc)
 		return (alloc_error);
 	*lenia_self() = lenia;
-	return (kernel_init(lenia));
+	return (kernel_rebuild(lenia));
 }

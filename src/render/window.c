@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   window.c                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/04 12:00:00 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 18:20:41 by adeville         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "render.h"
 
 /*
@@ -61,11 +49,14 @@ t_error	SDL_init(t_data *data)
 
 /*
 ** Creates the w x h streaming texture the cells are drawn into, with nearest-
-** neighbour scaling so zoomed cells stay sharp squares. Returns init_error or
-** render_error on failure.
+** neighbour scaling so zoomed cells stay sharp squares. Destroys the previous
+** texture first, so it can be called again when the world is rebuilt.
+** Returns init_error or render_error on failure.
 */
 t_error	texture_init(size_t w, size_t h)
 {
+	if (*get_texture())
+		SDL_DestroyTexture(*get_texture());
 	*get_texture() = SDL_CreateTexture(*get_renderer(),
 			SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING,
 			(int)w, (int)h);

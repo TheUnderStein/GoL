@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   grid.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/30 17:00:09 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/05 13:38:32 by adeville         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "life.h"
 #include "arena.h"
 
@@ -48,13 +36,13 @@ t_error	grid_init(size_t w, size_t h, Uint16 birth, Uint16 survive)
 {
 	t_grid	*grid;
 	
-	grid = arena_alloc(ARENA_PERM, sizeof(*grid));
+	grid = arena_alloc(ARENA_WORLD, sizeof(*grid));
 	if (!grid)
 		return (alloc_error);
 
-	grid->cells = arena_alloc(ARENA_PERM, w * h);
-	grid->next = arena_alloc(ARENA_PERM, w * h);
-	grid->died_at = arena_alloc(ARENA_PERM, w * h * sizeof(*grid->died_at));
+	grid->cells = arena_alloc(ARENA_WORLD, w * h);
+	grid->next = arena_alloc(ARENA_WORLD, w * h);
+	grid->died_at = arena_alloc(ARENA_WORLD, w * h * sizeof(*grid->died_at));
 
 	if (!grid->cells || !grid->next || !grid->died_at)
 		return (alloc_error);

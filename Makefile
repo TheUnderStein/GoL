@@ -33,6 +33,7 @@ SRCS		= \
 				src/input/events.c \
 				src/input/keyboard.c \
 				src/input/mouse.c \
+				src/world/world.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)

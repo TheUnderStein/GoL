@@ -10,6 +10,8 @@ typedef enum e_arena {
 	ARENA_PERM,
 	ARENA_TEMP,
 	ARENA_CLIPBOARD,
+	ARENA_WORLD,
+	ARENA_KERNEL,
 	ARENA_COUNT
 }	t_arena;
 

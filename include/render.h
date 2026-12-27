@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   render.h                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/01 18:08:26 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/06 18:16:43 by adeville         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef RENDER_H
 # define RENDER_H
 
@@ -92,6 +80,9 @@ t_error			SDL_init(t_data *data);
 
 /* Creates the w x h texture, one pixel per cell. */
 t_error			texture_init(size_t w, size_t h);
+
+/* Frees the world and builds a new one (grid, Lenia, texture) from cfg. */
+t_error			world_rebuild(t_data *cfg);
 
 /* Creates the Lenia world and its smooth texture, seeds the first soup. */
 t_error			lenia_setup(t_data *cfg);
