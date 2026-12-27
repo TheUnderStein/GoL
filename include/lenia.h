@@ -6,7 +6,7 @@
 /*   By: adeville <adeville@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/06 15:13:37 by adeville          #+#    #+#             */
-/*   Updated: 2026/12/27 17:09:10 by adeville         ###   ########.fr       */
+/*   Updated: 2026/12/27 17:38:30 by adeville         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ typedef struct s_lenia {
 	float			*pad;
 	float			*acc;
 	t_kcell			*kernel;
-	t_lenia_params	params;
+	t_lenia_params	p;
 }	t_lenia;
 
 
@@ -62,8 +62,8 @@ t_lenia	**lenia_self(void);
 /* Allocates the w x h Lenia world (all cells 0) and its kernel. */
 t_error	lenia_init(size_t w, size_t h);
 
-/* Builds the ring kernel of the given radius into lenia; weights sum to 1. */
-t_error	kernel_init(t_lenia *lenia, int radius);
+/* Builds the ring kernel of radius lenia->p.radius; weights sum to 1. */
+t_error	kernel_init(t_lenia *lenia);
 
 /* Clears the world and fills a centred size x size square with noise. */
 void	lenia_randomize(int size, int density);
