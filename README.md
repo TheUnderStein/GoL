@@ -91,10 +91,20 @@ Other rules:
 
 | Rule             | What it does                                     |
 |------------------|--------------------------------------------------|
+| `make app`       | macOS: builds `GoLL-Paper.app` (see below)       |
 | `make clean`     | removes the object files (`obj/`)                |
-| `make fclean`    | `clean` + removes the `gollpaper` binary         |
+| `make fclean`    | `clean` + removes the `gollpaper` binary and the app |
 | `make re`        | `fclean` + `make`                                |
 | `make distclean` | `fclean` + removes the SDL3 build (slow rebuild) |
+
+### 🍎 macOS app
+
+Double-clicking the bare `gollpaper` file opens it inside Terminal, because
+that's how Finder runs command-line programs. `make app` wraps it into
+`GoLL-Paper.app`, which opens directly, with its icon in the Dock and the
+settings menu ready. The app carries its own copy of SDL3, so it can be moved
+to `/Applications` or copied to another Mac. It isn't notarized by Apple, so on
+another Mac the first launch needs right-click → **Open**.
 
 ---
 
@@ -103,16 +113,21 @@ Other rules:
 ## ▶️ Run
 
 ```sh
-./gollpaper [rule | lenia] <size> <density>
+./gollpaper [rule | lenia] [size density]
 ```
 
-- `rule` (optional): the rule to play, written `B<digits>/S<digits>` (see
+Every argument is optional. With none, `./gollpaper` (or a double-click on it)
+opens with the [settings menu](#menu) over a Conway's Life world, and
+<kbd>Enter</kbd> starts it.
+
+- `rule`: the rule to play, written `B<digits>/S<digits>` (see
   [Rules](#rules)). Without it, the game plays Conway's Life, `B3/S23`.
   Write `lenia` instead of a rule to start in Lenia mode.
 - `size`: side, in cells, of the random square placed in the middle of the
-  grid at the start. If it's bigger than the grid, it's reduced to fit.
+  grid at the start (default 200). If it's bigger than the grid, it's reduced
+  to fit.
 - `density`: percentage of the cells in that square that start alive
-  (0 to 100).
+  (0 to 100, default 30).
 
 For example, a 60×60 square with about 30% of its cells alive, first with
 Conway's rules, then with HighLife:
@@ -128,8 +143,8 @@ And a Lenia soup, 60×60 Lenia cells with about half of them seeded:
 ./gollpaper lenia 60 50
 ```
 
-With the wrong number of arguments, the program exits without opening a
-window. With an invalid rule, it prints how to write one and exits.
+With too many arguments or an invalid rule, the program prints the usage line
+and exits without opening a window.
 
 > [!TIP]
 > The game starts **paused**, so you can draw first. Press `Space` to play.
@@ -152,7 +167,29 @@ window. With an invalid rule, it prints how to write one and exits.
 | <kbd>N</kbd>     | while paused: advance one generation                          |
 | <kbd>R</kbd>     | restart with a new random square (same size and density)      |
 | <kbd>E</kbd>     | clear the whole world (Life grid or Lenia)                    |
-| <kbd>Esc</kbd>   | quit (closing the window works too)                           |
+| <kbd>+</kbd> / <kbd>-</kbd> | faster / slower, 10 % per press (100 % with <kbd>Shift</kbd>), from 10 % to 1000 % |
+| <kbd>M</kbd> / <kbd>Tab</kbd> | open / close the [settings menu](#menu)          |
+| <kbd>Esc</kbd>   | quit (closing the window works too); closes the menu if it's open |
+
+<a id="menu"></a>
+
+### ⚙️ Settings menu
+
+<kbd>M</kbd> or <kbd>Tab</kbd> opens a panel over the world, which pauses while
+it's open. <kbd>↑</kbd> <kbd>↓</kbd> pick a row, <kbd>←</kbd> <kbd>→</kbd>
+change it by 1 step, 10 with <kbd>Shift</kbd>, 100 with <kbd>Cmd</kbd>
+(or <kbd>Ctrl</kbd>), or straight to the minimum / maximum with
+<kbd>Shift</kbd> + <kbd>Cmd</kbd>. <kbd>Enter</kbd>
+builds a new world with the settings shown and starts it.
+
+- **Both modes:** Mode (Life or Lenia), Speed, Size, Density.
+- **Life:** Rule, picked from 8 presets (Conway's Life, HighLife, Day & Night,
+  Seeds, Replicator, Life without death, Morley, Diamoeba).
+- **Lenia:** Radius, Mu, Sigma, dt and the height of up to 3 rings
+  (see [Lenia](#lenia)); a ring at 0 is off.
+
+Speed is the only setting that acts at once, without <kbd>Enter</kbd>, so
+changing it never resets the world.
 
 ### ✏️ Drawing
 

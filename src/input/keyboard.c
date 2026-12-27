@@ -1,5 +1,6 @@
 #include "render.h"
 #include "pattern.h"
+#include "menu.h"
 
 /*
 ** Returns the colour after current in the palette, going back to the first one
@@ -45,10 +46,11 @@ static void	clear_world(t_event *data)
 
 /*
 ** Reacts to a key press: Esc quits, Space plays or pauses, C picks the next
-** colour, R restarts, N advances one generation, T switches between draw and
-** erase mode, F toggles fullscreen, E clears the world and G switches the grid
-** lines between grey and black. T, F, E and G ignore auto-repeat when the key
-** is held. Events that aren't key presses are ignored.
+** colour, R restarts, N advances one generation, + and - change the speed (the
+** menu's Speed row, 10 % per press, 100 % with Shift), T switches between draw
+** and erase mode, F toggles fullscreen, E clears the world and G switches the
+** grid lines between grey and black. T, F, E and G ignore auto-repeat when the
+** key is held. Events that aren't key presses are ignored.
 */
 void	handle_key(t_event *data, SDL_Event *event)
 {
@@ -67,6 +69,10 @@ void	handle_key(t_event *data, SDL_Event *event)
 		data->restart = true;
 	else if (key == SDLK_N)
 		data->next_step = true;
+	else if (key == SDLK_EQUALS || key == SDLK_PLUS || key == SDLK_KP_PLUS)
+		menu_change(ROW_SPEED, 1);
+	else if (key == SDLK_MINUS || key == SDLK_KP_MINUS)
+		menu_change(ROW_SPEED, -1);
 	else if (event->key.repeat)
 		return ;
 	else if (key == SDLK_T)

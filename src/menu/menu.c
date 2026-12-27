@@ -115,10 +115,12 @@ void	menu_draw(void)
 		}
 		row++;
 	}
-	SDL_RenderDebugText(r, MENU_X + 8, MENU_Y + MENU_HEIGHT - 28,
+	SDL_RenderDebugText(r, MENU_X + 8, MENU_Y + MENU_HEIGHT - 40,
 		"Up/Down: select  Left/Right: change");
+	SDL_RenderDebugText(r, MENU_X + 8, MENU_Y + MENU_HEIGHT - 28,
+		"Shift x10  Cmd x100  both: min/max");
 	SDL_RenderDebugText(r, MENU_X + 8, MENU_Y + MENU_HEIGHT - 16,
-		"Shift: x10  Enter: apply  M: close");
+		"Enter: apply  M: close");
 	SDL_SetRenderScale(r, 1, 1);
 
 

@@ -9,7 +9,7 @@
 # define MENU_X			20
 # define MENU_Y			20
 # define MENU_WIDTH		290
-# define MENU_HEIGHT	200
+# define MENU_HEIGHT	212
 # define MENU_LINE		12
 # define MENU_RULES		8
 
@@ -18,7 +18,7 @@
 
 /* The menu's rows, in display order. */
 typedef enum e_row {
-	ROW_MODE, ROW_SIZE, ROW_DENSITY, ROW_RULE,
+	ROW_MODE, ROW_SPEED, ROW_SIZE, ROW_DENSITY, ROW_RULE,
 	ROW_RADIUS, ROW_MU, ROW_SIGMA, ROW_DT,
 	ROW_RING1, ROW_RING2, ROW_RING3,
 	ROW_COUNT
@@ -30,7 +30,8 @@ typedef enum e_show {
 }	t_show;
 
 /* How a row is shown and changed: label, printf format of its value, step of
-** one Left/Right press (x10 with Shift), limits, and the mode it's shown in. */
+** one Left/Right press (see menu_change for the modifiers), limits, and the
+** mode it's shown in. */
 typedef struct s_item {
 	const char	*label;
 	const char	*format;
@@ -42,7 +43,8 @@ typedef struct s_item {
 
 /* State of the settings menu drawn over the world: open or not, the selected
 ** row, a draft of every setting (one value per row), and whether Enter asked
-** to apply it. */
+** to apply it. Speed is the exception: it's read live by the main loop, so it
+** takes effect without Enter (and without rebuilding the world). */
 typedef struct s_menu {
 	bool	open;
 	bool	apply;
@@ -70,6 +72,10 @@ void			menu_init(const t_data *cfg);
 
 /* True if the row is shown in the draft's mode. */
 bool			menu_visible(t_row row);
+
+/* Moves a row's value down (dir -1) or up (+1): 1 step, x10 with Shift, x100
+** with Ctrl/Cmd, to the min/max with both. */
+void			menu_change(t_row row, int dir);
 
 /* Up/Down select a row, Left/Right change it, Enter asks to apply. */
 void			menu_keys(SDL_Keycode key);

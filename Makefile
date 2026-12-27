@@ -60,6 +60,8 @@ LDLIBS		= -lSDL3
 ICON		= GoL.png
 UNAME		:= $(shell uname)
 ifeq ($(UNAME), Darwin)
+# Inside GoLL-Paper.app, look for SDL in the bundle first (see `make app`)
+LDFLAGS		:= -Wl,-rpath,@executable_path/../Frameworks $(LDFLAGS)
 SET_ICON	= osascript -l JavaScript -e 'ObjC.import("AppKit"); \
 	$$.NSWorkspace.sharedWorkspace.setIconForFileOptions( \
 	$$.NSImage.alloc.initWithContentsOfFile("$(CURDIR)/$(ICON)"), \
@@ -90,11 +92,35 @@ $(SDL_LIB):
 	cmake --build $(SDL_BUILD) -j$$(nproc)
 	cmake --install $(SDL_BUILD)
 
+# ---- macOS app (make app) ------------------------------------------------- #
+# Wraps the binary into GoLL-Paper.app, so a double-click opens it directly
+# instead of through Terminal: the binary, its Info.plist, the icon (as .icns
+# for Finder and the Dock, as .png for the window) and its own copy of SDL.
+APP			= GoLL-Paper.app
+CONTENTS	= $(APP)/Contents
+ICONSET		= GoL.iconset
+
+app: $(NAME)
+	@rm -rf $(APP) $(ICONSET)
+	@mkdir -p $(CONTENTS)/MacOS $(CONTENTS)/Resources $(CONTENTS)/Frameworks $(ICONSET)
+	cp $(NAME) $(CONTENTS)/MacOS/
+	cp macos/Info.plist $(CONTENTS)/
+	cp $(ICON) $(CONTENTS)/Resources/
+	cp -L $(SDL_PREFIX)/lib/libSDL3.0.dylib $(CONTENTS)/Frameworks/
+	@for s in 16 32 128 256 512; do \
+		sips -z $$s $$s $(ICON) --out $(ICONSET)/icon_$${s}x$${s}.png > /dev/null; \
+	done
+	iconutil -c icns $(ICONSET) -o $(CONTENTS)/Resources/GoL.icns
+	@rm -rf $(ICONSET)
+	@xattr -cr $(APP)
+	codesign --force --deep --sign - $(APP)
+
 clean:
 	rm -rf $(OBJ_DIR)
 
 fclean: clean
 	rm -f $(NAME)
+	rm -rf $(APP)
 
 # Removes the SDL build too (next `make` rebuilds it, takes a while)
 distclean: fclean
@@ -104,4 +130,4 @@ re: fclean all
 
 -include $(DEPS)
 
-.PHONY: all clean fclean distclean re
+.PHONY: all app clean fclean distclean re

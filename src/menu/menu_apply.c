@@ -31,8 +31,8 @@ static void	draft_to_params(const t_menu *m, t_lenia_params *p)
 ** the rule into cfg, rebuilds the world with world_rebuild, then in Lenia
 ** sets its settings from the draft and rebuilds the kernel (world_rebuild
 ** starts it from the defaults; the first soup is kept). ev follows the new
-** mode, the selection is dropped since it belonged to the old world, and the
-** menu closes. Returns the first error met; the world is then unusable and
+** mode, the selection is dropped since it belonged to the old world, the
+** menu closes and the new world starts running (unpaused). Returns the first error met; the world is then unusable and
 ** the program must stop.
 */
 t_error	menu_apply(t_data *cfg, t_event *ev)
@@ -61,5 +61,6 @@ t_error	menu_apply(t_data *cfg, t_event *ev)
 	ev->has_sel = false;
 	ev->selecting = false;
 	m->open = false;
+	ev->pause = false;
 	return (no_error);
 }

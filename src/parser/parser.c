@@ -42,29 +42,35 @@ t_error	parse_rule(const char *arg, Uint16 *birth, Uint16 *survive)
 }
 
 /*
-** Fills cfg from the command line: ./gol [rule] <size> <density>. The rule is
-** optional and defaults to B3/S23. Returns argument_error without a message
-** when the number of arguments is wrong, and with a message on stderr when the
-** rule is invalid.
+** Fills cfg from the command line: ./gollpaper [rule|lenia] [size density],
+** everything optional. Defaults are set first (Life, B3/S23, DEFAULT_SIZE,
+** DEFAULT_DENSITY), then the arguments override them: an even argc means
+** argv[1] is a rule (or "lenia", any case), and size and density are always
+** the last two. Prints USAGE on stderr and returns argument_error for more
+** than 3 arguments or an invalid rule.
 */
 t_error	parse_args(int argc, char **argv, t_data *cfg)
 {
-	if (argc < 3 || argc > 4)
-		return (argument_error);
 	cfg->birth = DEFAULT_BIRTH;
 	cfg->survive = DEFAULT_SURVIVE;
 	cfg->lenia = false;
-	if (argc == 4)
+	cfg->size = DEFAULT_SIZE;
+	cfg->density = DEFAULT_DENSITY;
+	cfg->ratio = 1.0;
+	if (argc > 4)
+		return (write(2, USAGE, sizeof(USAGE) - 1), argument_error);
+	if (argc % 2 == 0)
 	{
-		if (SDL_strcmp(argv[1], "lenia") == 0 || SDL_strcmp(argv[1], "Lenia") == 0)
+		if (SDL_strcasecmp(argv[1], "lenia") == 0)
 			cfg->lenia = true;
 		else if (parse_rule(argv[1], &cfg->birth, &cfg->survive) != no_error)
-			return (write(2, "Invalid rule: use "
-					"B<digits>/S<digits>, e.g. B3/S23\n", 51), argument_error);
+			return (write(2, USAGE, sizeof(USAGE) - 1), argument_error);
 		argv++;
 	}
-	cfg->size = atoi(argv[1]);
-	cfg->density = atoi(argv[2]);
-	cfg->ratio = 1.0;
+	if (argc >= 3)
+	{
+		cfg->size = atoi(argv[1]);
+		cfg->density = atoi(argv[2]);
+	}
 	return (no_error);
 }
