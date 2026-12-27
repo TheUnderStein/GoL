@@ -2,7 +2,7 @@
 # define MENU_H
 
 # include "dependencies.h"
-# include "parser.h"
+# include "parser.h"
 
 # define MENU_SCALE		2
 # define MENU_X			20
@@ -12,21 +12,64 @@
 # define MENU_LINE		12
 # define MENU_RULES		8
 
-/* State of the settings menu drawn over the world: open or not, and the
-** selected row. Sizes and positions above are in units scaled by
-** MENU_SCALE. */
+/* Sizes and positions above are in units scaled by MENU_SCALE. MENU_LINE is
+** the height of one row, MENU_RULES the number of preset Life rules. */
+
+/* The menu's rows, in display order. */
+typedef enum e_row {
+	ROW_MODE, ROW_SIZE, ROW_DENSITY, ROW_RULE,
+	ROW_RADIUS, ROW_MU, ROW_SIGMA, ROW_DT,
+	ROW_RING1, ROW_RING2, ROW_RING3,
+	ROW_COUNT
+}	t_row;
+
+/* Which mode a row is shown in. */
+typedef enum e_show {
+	SHOW_BOTH, SHOW_LIFE, SHOW_LENIA
+}	t_show;
+
+/* How a row is shown and changed: label, printf format of its value, step of
+** one Left/Right press (x10 with Shift), limits, and the mode it's shown in. */
+typedef struct s_item {
+	const char	*label;
+	const char	*format;
+	float		step;
+	float		min;
+	float		max;
+	t_show		show;
+}	t_item;
+
+/* State of the settings menu drawn over the world: open or not, the selected
+** row, a draft of every setting (one value per row), and whether Enter asked
+** to apply it. */
 typedef struct s_menu {
 	bool	open;
+	bool	apply;
 	int		row;
+	float	value[ROW_COUNT];
 }	t_menu;
 
 /* Address of the program's single menu (starts closed). */
-t_menu	*menu_self(void);
+t_menu			*menu_self(void);
 
 /* Opens/closes the menu, and swallows keyboard and mouse input while open. */
-bool	menu_event(SDL_Event *event);
+bool			menu_event(SDL_Event *event);
 
 /* Draws the menu over the current frame, if it's open. */
-void	menu_draw(void);
+void			menu_draw(void);
 
+/* Description of one row of the menu. */
+const t_item	*menu_item(t_row row);
+
+/* The i-th preset Life rule, as "B3/S23". */
+const char		*menu_rule(int i);
+
+/* Fills the menu's draft from the current settings. */
+void			menu_init(const t_data *cfg);
+
+/* True if the row is shown in the draft's mode. */
+bool			menu_visible(t_row row);
+
+/* Up/Down select a row, Left/Right change it, Enter asks to apply. */
+void			menu_keys(SDL_Keycode key);
 # endif

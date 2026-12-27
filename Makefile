@@ -35,6 +35,7 @@ SRCS		= \
 				src/input/mouse.c \
 				src/world/world.c \
 				src/menu/menu.c \
+				src/menu/menu_rows.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)

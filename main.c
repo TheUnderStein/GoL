@@ -109,6 +109,7 @@ int	main(int argc, char **argv)
 	ev.lenia = cfg.lenia;
 	if (game_init(&cfg) != no_error)
 		return (render_cleanup(), arena_cleanup(), 1);
+	menu_init(&cfg);
 	last_step = SDL_GetTicks();
 	while (ev.running)
 	{
