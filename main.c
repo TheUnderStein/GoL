@@ -115,6 +115,8 @@ int	main(int argc, char **argv)
 	{
 		now = SDL_GetTicks();
 		event_manager(&ev);
+		if (menu_self()->apply && menu_apply(&cfg, &ev) != no_error)
+			return (render_cleanup(), arena_cleanup(), 1);
 		if (!menu_self()->open)
 			game_update(&ev, &cfg, &last_step, now);
 		if (cfg.lenia)

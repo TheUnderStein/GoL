@@ -3,6 +3,7 @@
 
 # include "dependencies.h"
 # include "parser.h"
+# include "event.h"
 
 # define MENU_SCALE		2
 # define MENU_X			20
@@ -72,4 +73,7 @@ bool			menu_visible(t_row row);
 
 /* Up/Down select a row, Left/Right change it, Enter asks to apply. */
 void			menu_keys(SDL_Keycode key);
+
+/* Applies the draft: rebuilds the world with the menu's settings. */
+t_error			menu_apply(t_data *cfg, t_event *ev);
 # endif
