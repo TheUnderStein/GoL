@@ -1,5 +1,6 @@
 #include "render.h"
 #include "pattern.h"
+#include "menu.h"
 
 /*
 ** Handles every pending SDL event: closing the window, key presses, saving
@@ -16,6 +17,8 @@ t_error	event_manager(t_event *data)
 	{
 		if (event.type == SDL_EVENT_QUIT)
 			data->running = false;
+		if (menu_event(&event))
+			continue ;
 		if (!handle_shortcuts(data, &event))
 			handle_key(data, &event);
 		if (!select_area(data, &event))
@@ -27,6 +30,7 @@ t_error	event_manager(t_event *data)
 			data->pause = true;
 		drag_camera(data, &event);
 	}
-	move_camera(data);
+	if (!menu_self()->open)
+		move_camera(data);
 	return (no_error);
 }

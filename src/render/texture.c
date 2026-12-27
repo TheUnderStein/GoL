@@ -47,9 +47,9 @@ static t_error	fill_texture(t_event *data, Uint64 now)
 }
 
 /*
-** Draws one frame: updates the texture from the grid, draws it at the camera's
-** position and zoom, then shows the frame. Returns render_error if the texture
-** can't be updated.
+** Draws one frame: updates the texture from the grid and draws it at the
+** camera's position and zoom. Doesn't show the frame: main does, after the
+** menu is drawn on top. Returns render_error if the texture can't be updated.
 */
 t_error	render_cells(t_event *data, Uint64 now)
 {
@@ -60,6 +60,5 @@ t_error	render_cells(t_event *data, Uint64 now)
 		return (render_error);
 	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
 	draw_texture(data, out_w, out_h);
-	SDL_RenderPresent(*get_renderer());
 	return (no_error);
 }

@@ -6,7 +6,7 @@
 #include "parser.h"
 #include "event.h"
 #include "lenia.h"
-
+#include "menu.h"
 /*
 ** Returns the input state the game starts with: running, paused, in draw mode,
 ** zoomed fully out (CELL_MIN pixels per cell), white cells, black grid lines
@@ -91,8 +91,10 @@ static void	game_update(t_event *ev, t_data *cfg, Uint64 *last_step,
 /*
 ** Entry point: ./gol [rule] <size> <density>, the rule defaulting to B3/S23.
 ** Returns 1 without opening a window if the arguments are wrong. Runs the loop
-** (events, update, draw) until the window is closed or Esc is pressed, then
-** frees everything.
+** until the window is closed or Esc is pressed, then frees everything. Each
+** frame: handles events, advances the world (not while the settings menu,
+** opened with M, is open), draws the world, then the menu over it, and shows
+** the frame.
 */
 int	main(int argc, char **argv)
 {
@@ -112,11 +114,14 @@ int	main(int argc, char **argv)
 	{
 		now = SDL_GetTicks();
 		event_manager(&ev);
-		game_update(&ev, &cfg, &last_step, now);
+		if (!menu_self()->open)
+			game_update(&ev, &cfg, &last_step, now);
 		if (cfg.lenia)
 			lenia_render(&ev);
 		else if (set_background() == no_error)
 			render_cells(&ev, now);
+		menu_draw();
+		SDL_RenderPresent(*get_renderer());
 	}
 	return (render_cleanup(), arena_cleanup(), 0);
 }
