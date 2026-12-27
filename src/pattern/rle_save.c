@@ -91,17 +91,19 @@ static void write_row(SDL_IOStream *io, t_pattern *p, size_t y, size_t *ends)
 ** name line, a header with the pattern's size and the current rule, then the
 ** rows and a final '!'. Returns not_found_error if the grid is empty (no file
 ** is created), alloc_error if the pattern can't be allocated, and file_error if
-** the file can't be opened or written.
+** the file can't be opened or written. The pattern is copied in ARENA_TEMP and
+** released when the function returns.
 */
 t_error rle_save(const char *path)
 {
+	ARENA_SCOPE;
 	t_pattern		p;
 	SDL_IOStream	*io;
 	t_error			error;
 	size_t			ends;
 	size_t			y;
 
-	error = pattern_from_live(&p);
+	error = pattern_from_live(ARENA_TEMP, &p);
 	if (error != no_error)
 		return (error);
 	io = SDL_IOFromFile(path, "w");

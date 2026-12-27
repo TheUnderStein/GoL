@@ -15,7 +15,7 @@
 
 # include "dependencies.h"
 # include "error.h"
-# include "gc.h"
+# include "arena.h"
 # include "pattern.h"
 
 # define LENIA_SCALE	4
@@ -67,7 +67,7 @@ void	lenia_clear(void);
 void	lenia_brush(size_t cx, size_t cy, bool erase);
 
 /* Copies a wrapped rectangle of the world into out (values as bytes). */
-t_error	lenia_from_area(t_area area, t_pattern *out);
+t_error	lenia_from_area(t_arena id, t_area area, t_pattern *out);
 
 /* Writes p into the world at (x, y), replacing the values under it. */
 void	lenia_stamp(t_pattern *p, size_t x, size_t y);

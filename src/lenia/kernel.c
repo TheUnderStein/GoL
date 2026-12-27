@@ -77,7 +77,7 @@ t_error	kernel_init(t_lenia *lenia, int radius)
 	size_t	i;
 	float	sum;
 
-	lenia->kernel = gc_alloc((2 * radius + 1) * (2 * radius + 1)
+	lenia->kernel = arena_alloc(ARENA_PERM, (2 * radius + 1) * (2 * radius + 1)
 						* sizeof(t_kcell));
 	if (!lenia->kernel)
 		return (alloc_error);
@@ -101,16 +101,16 @@ t_error	lenia_init(size_t w, size_t h)
 {
 	t_lenia	*lenia;
 
-	lenia = gc_alloc(sizeof(*lenia));
+	lenia = arena_alloc(ARENA_PERM, sizeof(*lenia));
 	if (!lenia)
 		return (alloc_error);
 	lenia->w = w;
 	lenia->h = h;
-	lenia->cells = gc_alloc(w * h * sizeof(float));
-	lenia->next = gc_alloc(w * h * sizeof(float));
-	lenia->pad = gc_alloc((w + 2 * LENIA_R)
+	lenia->cells = arena_alloc(ARENA_PERM, w * h * sizeof(float));
+	lenia->next = arena_alloc(ARENA_PERM, w * h * sizeof(float));
+	lenia->pad = arena_alloc(ARENA_PERM, (w + 2 * LENIA_R)
 			* (h + 2 * LENIA_R) * sizeof(float));
-	lenia->acc = gc_alloc(w * sizeof(float));
+	lenia->acc = arena_alloc(ARENA_PERM, w * sizeof(float));
 	if (!lenia->cells || !lenia->next || !lenia->pad || !lenia->acc)
 		return (alloc_error);
 	*lenia_self() = lenia;

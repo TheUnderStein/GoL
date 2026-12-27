@@ -93,9 +93,9 @@ static void	selection_area(t_event *data, t_area *area)
 /*
 ** Copies the finished selection of the current world (Life cells, or Lenia
 ** values stored as bytes) into the clipboard and hides the rectangle. Does
-** nothing if there is no selection. If the copy can't be allocated, the
-** clipboard keeps what it had. Each copy takes new memory from the arena,
-** only freed when the program exits.
+** nothing if there is no selection. The previous copy is freed first
+** (ARENA_CLIPBOARD is cleared), so if the new one can't be made, the clipboard
+** is left empty rather than pointing at freed memory.
 */
 void	copy_selection(t_event *data)
 {
@@ -106,15 +106,16 @@ void	copy_selection(t_event *data)
 	if (!data->has_sel)
 		return ;
 	selection_area(data, &area);
+	arena_clear(ARENA_CLIPBOARD);
 	if (data->lenia)
-		error = lenia_from_area(area, &copy);
+		error = lenia_from_area(ARENA_CLIPBOARD, area, &copy);
 	else
-		error = pattern_from_area(area, &copy);
-	if (error == no_error)
-	{
-		*clipboard() = copy;
+		error = pattern_from_area(ARENA_CLIPBOARD, area, &copy);
+	if (error != no_error)
+		copy = (t_pattern){0, 0, NULL};
+	*clipboard() = copy;
+	if (copy.cells)
 		SDL_Log("Copied %zu x %zu cells", copy.w, copy.h);
-	}
 	data->has_sel = false;
 }
 

@@ -18,8 +18,9 @@
 ** the clipboard can hold it like a Life pattern; the rounding (at most 1/510)
 ** can't be seen and barely changes how the pattern evolves. Returns
 ** argument_error for an empty area and alloc_error if out can't be allocated.
+** Its cells are allocated in arena id.
 */
-t_error	lenia_from_area(t_area area, t_pattern *out)
+t_error	lenia_from_area(t_arena id, t_area area, t_pattern *out)
 {
 	t_lenia	*lenia;
 	size_t	gx;
@@ -31,7 +32,7 @@ t_error	lenia_from_area(t_area area, t_pattern *out)
 	lenia = *lenia_self();
 	out->w = area.w;
 	out->h = area.h;
-	out->cells = gc_alloc(area.w * area.h * sizeof(t_cell));
+	out->cells = arena_alloc(id, area.w * area.h * sizeof(t_cell));
 	if (!out->cells)
 		return (alloc_error);
 	i = 0;

@@ -11,7 +11,7 @@
 /* ************************************************************************** */
 
 #include "life.h"
-#include "gc.h"
+#include "arena.h"
 
 
 /*
@@ -48,13 +48,13 @@ t_error	grid_init(size_t w, size_t h, Uint16 birth, Uint16 survive)
 {
 	t_grid	*grid;
 	
-	grid = gc_alloc(sizeof(*grid));
+	grid = arena_alloc(ARENA_PERM, sizeof(*grid));
 	if (!grid)
 		return (alloc_error);
 
-	grid->cells = gc_alloc(w * h);
-	grid->next = gc_alloc(w * h);
-	grid->died_at = gc_alloc(w * h * sizeof(*grid->died_at));
+	grid->cells = arena_alloc(ARENA_PERM, w * h);
+	grid->next = arena_alloc(ARENA_PERM, w * h);
+	grid->died_at = arena_alloc(ARENA_PERM, w * h * sizeof(*grid->died_at));
 
 	if (!grid->cells || !grid->next || !grid->died_at)
 		return (alloc_error);

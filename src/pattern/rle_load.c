@@ -108,10 +108,12 @@ static t_error parse_body(const char *str, t_pattern *p)
 ** its centre. The file's rule replaces the current one; without a rule line,
 ** the current rule is kept. Returns file_error if the file can't be read, and
 ** argument_error if it isn't valid RLE or is bigger than the grid. On error
-** the grid and the rule are left untouched.
+** the grid and the rule are left untouched. The pattern is read into
+** ARENA_TEMP and released when the function returns.
 */
 t_error rle_load(const char *path)
 {
+	ARENA_SCOPE;
 	t_pattern	p;
 	t_grid		*grid;
 	char		*text;
@@ -127,7 +129,7 @@ t_error rle_load(const char *path)
 	body = parse_header(skip_comments(text), &p, &rule[0], &rule[1]);
 	if (!body || p.w > grid->w || p.h > grid->h)
 		return (SDL_free(text), argument_error);
-	p.cells = gc_alloc(p.w *p.h * sizeof(t_cell));
+	p.cells = arena_alloc(ARENA_TEMP, p.w *p.h * sizeof(t_cell));
 	if (!p.cells || parse_body(body, &p) != no_error)
 		return (SDL_free(text), argument_error);
 	SDL_free(text);

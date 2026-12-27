@@ -7,7 +7,8 @@ CFLAGS		= -Wall -Wextra -Werror -O2
 # Add new files here (e.g. src/grid.c)
 SRCS		= \
 				main.c \
-				src/gc/gc_arena.c \
+				src/arena/arena_alloc.c \
+				src/arena/arena_cleanup.c \
 				src/life/grid.c \
 				src/life/grid_edit.c \
 				src/life/rules.c \
@@ -45,7 +46,7 @@ SDL_PREFIX	= $(CURDIR)/$(DEP_DIR)/sdl3-install
 SDL_LIB		= $(SDL_PREFIX)/lib/libSDL3.so
 SDL_REPO	= https://github.com/libsdl-org/SDL.git
 
-INCLUDES	= -Iinclude -I$(SDL_PREFIX)/include
+INCLUDES	= -Iinclude -Isrc/arena -I$(SDL_PREFIX)/include
 LDFLAGS		= -L$(SDL_PREFIX)/lib -Wl,-rpath,$(SDL_PREFIX)/lib
 LDLIBS		= -lSDL3
 

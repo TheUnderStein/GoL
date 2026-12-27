@@ -16,7 +16,7 @@
 # include "dependencies.h"
 # include "parser.h"
 # include "life.h"
-# include "gc.h"
+# include "arena.h"
 
 
 typedef struct s_pattern {
@@ -34,10 +34,10 @@ typedef struct s_area {
 
 
 /* Copies the area rectangle of the grid into out (wraps at the edges). */
-t_error pattern_from_area(t_area area, t_pattern *out);
+t_error pattern_from_area(t_arena id, t_area area, t_pattern *out);
 
 /* Copies the smallest rectangle around every live cell into out. */
-t_error pattern_from_live(t_pattern *out);
+t_error pattern_from_live(t_arena id, t_pattern *out);
 
 /* Writes p into the grid at (x, y), replacing the cells under it. */
 void    pattern_stamp(t_pattern *p, size_t x, size_t y);

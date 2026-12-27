@@ -440,8 +440,10 @@ flowchart LR
   fits the grid exactly, so there's no visible seam where it wraps.
 - **Speed**: while playing, at most one generation per frame (the window
   is synced to your screen's refresh rate).
-- **Memory**: everything is allocated through an arena allocator and freed
-  at once when the program exits.
+- **Memory**: everything goes through an arena allocator
+  ([`src/arena/`](src/arena/README.md)), grouped by lifetime: the worlds live
+  until exit, each copy replaces the previous one, and the patterns used to
+  save and load a file are freed as soon as it's done.
 
 ---
 
@@ -458,7 +460,7 @@ flowchart LR
 | `src/pattern/`  | patterns, and saving and loading them as RLE          |
 | `src/render/`   | SDL window setup and drawing                          |
 | `src/input/`    | keyboard and mouse events, shortcuts, copy and paste  |
-| `src/gc/`       | the arena allocator                                   |
+| `src/arena/`    | the arena allocator (see its own README)              |
 | `include/`      | headers                                               |
 | `GoL.png`       | the program's icon                                    |
 

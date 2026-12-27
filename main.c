@@ -12,7 +12,7 @@
 
 #include <SDL3/SDL_main.h>
 #include "dependencies.h"
-#include "gc.h"
+#include "arena.h"
 #include "life.h"
 #include "render.h"
 #include "parser.h"
@@ -135,7 +135,7 @@ int	main(int argc, char **argv)
 	ev = event_init();
 	ev.lenia = cfg.lenia;
 	if (game_init(&cfg) != no_error)
-		return (render_cleanup(), gc_cleanup(), 1);
+		return (render_cleanup(), arena_cleanup(), 1);
 	last_step = SDL_GetTicks();
 	while (ev.running)
 	{
@@ -147,5 +147,5 @@ int	main(int argc, char **argv)
 		else if (set_background() == no_error)
 			render_cells(&ev, now);
 	}
-	return (render_cleanup(), gc_cleanup(), 0);
+	return (render_cleanup(), arena_cleanup(), 0);
 }

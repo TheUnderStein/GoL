@@ -62,11 +62,13 @@ static bool live_bounds(t_grid *grid, t_area *out)
 
 /*
 ** Copies the rectangle area of the grid into out: sets its size and allocates
-** its cells (with gc_alloc, freed at exit). Coordinates wrap around the grid,
-** so the rectangle can cross an edge. Returns argument_error for an empty
-** rectangle and alloc_error if the allocation fails.
+** its cells in arena id, so the caller decides how long they live (until the
+** next copy for the clipboard, until the file is written for a save).
+** Coordinates wrap around the grid, so the rectangle can cross an edge.
+** Returns argument_error for an empty rectangle and alloc_error if the
+** allocation fails.
 */
-t_error pattern_from_area(t_area area, t_pattern *out)
+t_error pattern_from_area(t_arena id, t_area area, t_pattern *out)
 {
 	t_grid  *grid;
 	size_t  gx;
@@ -78,7 +80,7 @@ t_error pattern_from_area(t_area area, t_pattern *out)
 	grid = *grid_self();
 	out->w = area.w;
 	out->h = area.h;
-	out->cells = gc_alloc(area.w * area.h * sizeof(t_cell));
+	out->cells = arena_alloc(id, area.w * area.h * sizeof(t_cell));
 	if (!out->cells)
 		return (alloc_error);
 	i = 0;
@@ -94,16 +96,16 @@ t_error pattern_from_area(t_area area, t_pattern *out)
 
 /*
 ** Copies the smallest rectangle holding every live cell into out, ready to be
-** saved. Returns not_found_error if the grid has no live cell, alloc_error if
-** the allocation fails.
+** saved. Its cells are allocated in arena id. Returns not_found_error if the
+** grid has no live cell, alloc_error if the allocation fails.
 */
-t_error pattern_from_live(t_pattern *out)
+t_error pattern_from_live(t_arena id, t_pattern *out)
 {
 	t_area  area;
 
 	if (!live_bounds(*grid_self(), &area))
 		return (not_found_error);
-	return (pattern_from_area(area, out));
+	return (pattern_from_area(id, area, out));
 }
 
 /*
