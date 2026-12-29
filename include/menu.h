@@ -9,7 +9,7 @@
 # define MENU_X			20
 # define MENU_Y			20
 # define MENU_WIDTH		290
-# define MENU_HEIGHT	212
+# define MENU_HEIGHT	256
 # define MENU_LINE		12
 # define MENU_RULES		8
 
@@ -19,8 +19,10 @@
 /* The menu's rows, in display order. */
 typedef enum e_row {
 	ROW_MODE, ROW_SPEED, ROW_SIZE, ROW_DENSITY, ROW_RULE,
-	ROW_RADIUS, ROW_MU, ROW_SIGMA, ROW_DT,
+	ROW_BIRTH, ROW_SURVIVE, ROW_RADIUS, 
+	ROW_MU, ROW_SIGMA, ROW_DT,
 	ROW_RING1, ROW_RING2, ROW_RING3,
+	ROW_HUE, ROW_SATURATION, ROW_RAINBOW,
 	ROW_COUNT
 }	t_row;
 
@@ -41,15 +43,21 @@ typedef struct s_item {
 	t_show		show;
 }	t_item;
 
-/* State of the settings menu drawn over the world: open or not, the selected
-** row, a draft of every setting (one value per row), and whether Enter asked
-** to apply it. Speed is the exception: it's read live by the main loop, so it
-** takes effect without Enter (and without rebuilding the world). */
+/* State of the settings menu drawn over the world: open or not, whether Enter
+** asked to apply the draft, whether the draft changed a setting that needs a
+** new world (dirty), the selected row, a draft of every setting (one value
+** per row) and the draft's Life rule as birth/survive masks (shown by the
+** Birth and Survive rows). Speed and the colour rows are the exception:
+** they're read live by the main loop, so they take effect without Enter and
+** never rebuild the world. */
 typedef struct s_menu {
 	bool	open;
 	bool	apply;
+	bool	dirty;
 	int		row;
 	float	value[ROW_COUNT];
+	Uint16	birth;
+	Uint16	survive;
 }	t_menu;
 
 /* Address of the program's single menu (starts closed). */
@@ -77,9 +85,22 @@ bool			menu_visible(t_row row);
 ** with Ctrl/Cmd, to the min/max with both. */
 void			menu_change(t_row row, int dir);
 
-/* Up/Down select a row, Left/Right change it, Enter asks to apply. */
+/* Up/Down select a row, Left/Right change it, Enter asks to apply, digits
+** and Backspace edit Birth/Survive. */
 void			menu_keys(SDL_Keycode key);
 
-/* Applies the draft: rebuilds the world with the menu's settings. */
+/* Applies the draft: rebuilds the world if needed, closes the menu. */
 t_error			menu_apply(t_data *cfg, t_event *ev);
+
+/* Colour of live cells from the Hue, Saturation and Rainbow rows. */
+Uint32			menu_colour(void);
+
+/* Name of the draft's rule ("Conway", ...), or "Custom" if it's no preset. */
+const char		*menu_rule_name(const t_menu *m);
+
+/* On the Birth or Survive row, switches the number n (0 to 8) on or off. */
+void			menu_digit(int n);
+
+/* On the Birth or Survive row, switches all its numbers off. */
+void			menu_clear_digits(void);
 # endif

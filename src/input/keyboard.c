@@ -3,25 +3,6 @@
 #include "menu.h"
 
 /*
-** Returns the colour after current in the palette, going back to the first one
-** after rainbow.
-*/
-static Uint32	next_colour(Uint32 current)
-{
-	static const Uint32	palette[] = {PAL_WHITE, PAL_RED, PAL_ORANGE,
-		PAL_YELLOW, PAL_GREEN, PAL_CYAN, PAL_BLUE,
-		PAL_PURPLE, PAL_PINK, PAL_RAINBOW};
-	size_t				count;
-	size_t				i;
-
-	count = sizeof(palette) / sizeof(*palette);
-	i = 0;
-	while (i < count && palette[i] != current)
-		i++;
-	return (palette[(i + 1) % count]);
-}
-
-/*
 ** Switches win between fullscreen and windowed. Does nothing if win is NULL.
 */
 static void	toggle_fullscreen(SDL_Window *win)
@@ -45,9 +26,10 @@ static void	clear_world(t_event *data)
 }
 
 /*
-** Reacts to a key press: Esc quits, Space plays or pauses, C picks the next
-** colour, R restarts, N advances one generation, + and - change the speed (the
-** menu's Speed row, 10 % per press, 100 % with Shift), T switches between draw
+** Reacts to a key press: Esc quits, Space plays or pauses, C switches
+** rainbow mode on or off (the menu's Rainbow row), R restarts, N advances one
+** generation, + and - change the speed (the menu's Speed row, 10 % per press,
+** 100 % with Shift), T switches between draw
 ** and erase mode, F toggles fullscreen, E clears the world and G switches the
 ** grid lines between grey and black. T, F, E and G ignore auto-repeat when the
 ** key is held. Events that aren't key presses are ignored.
@@ -64,7 +46,7 @@ void	handle_key(t_event *data, SDL_Event *event)
 	else if (key == SDLK_SPACE)
 		data->pause = !data->pause;
 	else if (key == SDLK_C)
-		data->colour = next_colour(data->colour);
+		menu_self()->value[ROW_RAINBOW] = !menu_self()->value[ROW_RAINBOW];
 	else if (key == SDLK_R)
 		data->restart = true;
 	else if (key == SDLK_N)

@@ -3,9 +3,13 @@
 
 /*
 ** Returns the description of one row of the menu. The table is in display
-** order and has one entry per value of t_row. Mode and Rule are shown by
-** name rather than with their format (see draw_row). Speed is a percentage of
-** the mode's normal speed (STEP_MS for Life, LENIA_MS for Lenia).
+** order and has one entry per value of t_row. Mode, Rule, Birth, Survive and
+** Rainbow are shown by name or as text rather than with their format (see
+** draw_row). Birth and Survive have no value of their own (limits 0): they
+** show the draft's rule masks, changed by typing digits. Speed is a
+** percentage of the mode's normal speed (STEP_MS for Life, LENIA_MS for
+** Lenia). Hue is in degrees, Saturation goes from white (0 %) to the pure hue
+** (100 %).
 */
 const t_item    *menu_item(t_row row)
 {
@@ -15,39 +19,31 @@ const t_item    *menu_item(t_row row)
 	{"Size", "%.0f", 1, 0, 1000, SHOW_BOTH},
 	{"Density", "%.0f %%", 1, 0, 100, SHOW_BOTH},
 	{"Rule", "", 1, 0, MENU_RULES - 1, SHOW_LIFE},
+	{"Birth", "", 0, 0, 0, SHOW_LIFE},
+	{"Survive", "", 0, 0, 0, SHOW_LIFE},
 	{"Radius", "%.0f", 1, 2, 40, SHOW_LENIA},
 	{"Mu", "%.3f", 0.005f, 0.01f, 1, SHOW_LENIA},
 	{"Sigma", "%.3f", 0.001f, 0.001f, 0.5f, SHOW_LENIA},
 	{"dt", "%.2f", 0.01f, 0.01f, 1, SHOW_LENIA},
 	{"Ring 1", "%.2f", 0.05f, 0, 1, SHOW_LENIA},
 	{"Ring 2", "%.2f", 0.05f, 0, 1, SHOW_LENIA},
-	{"Ring 3", "%.2f", 0.05f, 0, 1, SHOW_LENIA}};
+	{"Ring 3", "%.2f", 0.05f, 0, 1, SHOW_LENIA},
+	{"Hue", "%.0f", 5, 0, 359, SHOW_BOTH},
+	{"Saturation", "%.0f %%", 5, 0, 100, SHOW_BOTH},
+	{"Rainbow", "", 1, 0, 1, SHOW_BOTH}};
 
 	return (&items[row]);
 }
 
 /*
-** Returns the i-th preset rule, i going from 0 to MENU_RULES - 1: Conway's
-** Life, HighLife, Day & Night, Seeds, Replicator, Life without death, Morley
-** and Diamoeba.
-*/
-const char  *menu_rule(int i)
-{
-	static const char   *rules[MENU_RULES] = {"B3/S23", "B36/S23",
-		"B3678/S34678", "B2/S", "B1357/S1357", "B3/S012345678",
-		"B368/S245", "B35678/S5678"};
-	
-		return (rules[i]);
-}
-
-/*
 ** Fills the menu's draft from the program's settings: speed at 100 %, mode,
-** size and density from cfg, the Lenia values from the LENIA_ macros (up to
-** 3 rings, the others 0, meaning off). The Rule row points to the preset
-** matching cfg's
-** rule, or to Conway's Life if it isn't one of them. Every value is then
-** kept within its row's limits, so out-of-range arguments (./gollpaper 5000
-** 50) show as the nearest allowed value.
+** size, density and the rule masks from cfg, the Lenia values from the LENIA_
+** macros (up to 3 rings, the others 0, meaning off), and the colour rows at 0
+** (white, no rainbow). The Rule row starts on the preset matching cfg's rule,
+** or on the first one if none does; it then shows Custom, since its name
+** comes from the masks (see menu_rule_name). Every value is then kept within
+** its row's limits, so out-of-range arguments (./gollpaper 5000 50) show as
+** the nearest allowed value.
 */
 void    menu_init(const t_data *cfg)
 {
@@ -63,6 +59,8 @@ void    menu_init(const t_data *cfg)
 	m->value[ROW_SPEED] = 100;
 	m->value[ROW_SIZE] = cfg->size;
 	m->value[ROW_DENSITY] = cfg->density;
+	m->birth = cfg->birth;
+	m->survive = cfg->survive;
 	m->value[ROW_RADIUS] = LENIA_R;
 	m->value[ROW_MU] = LENIA_MU;
 	m->value[ROW_SIGMA] = LENIA_SIGMA;
@@ -102,6 +100,10 @@ bool	menu_visible(t_row row)
 ** with Ctrl or Cmd, and straight to the min or max with Shift and Ctrl/Cmd
 ** together (a jump of the whole range always lands on a limit once clamped).
 ** Cmd counts as Ctrl because macOS keeps Ctrl + arrows for switching desktops.
+** Does nothing on Birth and Survive, which are changed by typing digits
+** instead (menu_digit). On Rule, the new preset fills the draft's masks.
+** Every row except the live ones (Speed and the colour rows, which come last
+** in t_row) sets dirty, so the next Enter rebuilds the world.
 ** Used by the menu's Left/Right and by the + and - keys outside it (speed).
 */
 void	menu_change(t_row row, int dir)
@@ -115,6 +117,8 @@ void	menu_change(t_row row, int dir)
 	it = menu_item(row);
 	mod = SDL_GetModState();
 	step = it->step;
+	if (row == ROW_BIRTH || row == ROW_SURVIVE)
+		return ;
 	if ((mod & SDL_KMOD_SHIFT) && (mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)))
 		step = it->max - it->min;
 	else if (mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI))
@@ -122,13 +126,20 @@ void	menu_change(t_row row, int dir)
 	else if (mod & SDL_KMOD_SHIFT)
 		step *= 10;
 	m->value[row] = SDL_clamp(m->value[row] + dir * step, it->min, it->max);
+	if (row == ROW_RULE)
+		parse_rule(menu_rule((int)m->value[row]), &m->birth, &m->survive);
+	if (row != ROW_SPEED && row < ROW_HUE)
+		m->dirty = true;
 }
 
 /*
 ** Handles a key press while the menu is open. Up/Down move to the previous or
 ** next shown row, wrapping around. Left/Right change the selected value with
-** menu_change. Enter sets apply, so the main loop can rebuild the world with
-** the draft.
+** menu_change. Enter sets apply, so the main loop can apply the draft. On the
+** Birth and Survive rows, the digits 0 to 8 switch that number on or off and
+** Backspace switches them all off (menu_digit, menu_clear_digits; elsewhere
+** they do nothing). Digits are read as key codes: on layouts where the number
+** row needs Shift (French AZERTY), SDL still reports them as digits.
 */
 void menu_keys(SDL_Keycode key)
 {
@@ -149,4 +160,8 @@ void menu_keys(SDL_Keycode key)
 		menu_change(m->row, dir);
 	else if (key == SDLK_RETURN || key == SDLK_KP_ENTER)
 		m->apply = true;
+	else if (key >= SDLK_0 && key <= SDLK_8)
+		menu_digit(key - SDLK_0);
+	else if (key == SDLK_BACKSPACE)
+		menu_clear_digits();
 }

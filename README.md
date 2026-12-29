@@ -38,14 +38,18 @@ The name mixes **GoL** (Game of Life), **L** (Lenia) and wall**paper**.
 ## ✨ Features
 
 - 🧬 **Any Life-like rule**: Conway's Life by default, or any `B/S` rule
-  such as HighLife, Seeds or Day & Night ([31 listed](#rules))
+  such as HighLife, Seeds or Day & Night ([31 listed](#rules)), given on the
+  command line or typed in the [settings menu](#menu)
+- ⚙️ **Settings menu**: change the mode, rule, speed, world and colour while
+  the app runs
 - 🌊 **Lenia mode**: smooth, continuous creatures and textures
 - 🌍 **Endless world**: the grid wraps around at the edges, and so does the view
 - 🔍 **Camera**: pan with the keys or the mouse, zoom with the wheel
 - ✏️ **Drawing**: draw and erase cells with the mouse
 - 📋 **Copy and paste**: select a rectangle with `Shift` + drag, then `Cmd`+`C` / `Cmd`+`V`
 - 💾 **Save and load**: standard RLE files, compatible with other Life programs
-- 🎨 **Colours**: 9 colours plus a flowing rainbow, and fading trails for dying cells
+- 🎨 **Colours**: any colour from a hue and saturation slider, or a flowing
+  rainbow, with fading trails for dying cells
 
 ---
 
@@ -180,16 +184,26 @@ it's open. <kbd>↑</kbd> <kbd>↓</kbd> pick a row, <kbd>←</kbd> <kbd>→</kb
 change it by 1 step, 10 with <kbd>Shift</kbd>, 100 with <kbd>Cmd</kbd>
 (or <kbd>Ctrl</kbd>), or straight to the minimum / maximum with
 <kbd>Shift</kbd> + <kbd>Cmd</kbd>. <kbd>Enter</kbd>
-builds a new world with the settings shown and starts it.
+applies the settings shown and starts the world.
 
-- **Both modes:** Mode (Life or Lenia), Speed, Size, Density.
-- **Life:** Rule, picked from 8 presets (Conway's Life, HighLife, Day & Night,
-  Seeds, Replicator, Life without death, Morley, Diamoeba).
+- **Both modes:** Mode (Life or Lenia), Speed, Size, Density, and the colour:
+  Hue (0 to 359°, with a swatch of the result), Saturation (0 % is white,
+  100 % the pure hue) and Rainbow (on / off, also <kbd>C</kbd>).
+- **Life:** Rule, Birth and Survive.
+  - **Rule** picks one of 8 presets (Conway's Life, HighLife, Day & Night,
+    Seeds, Replicator, Life without death, Morley, Diamoeba) and fills Birth
+    and Survive with it.
+  - **Birth** and **Survive** show the rule's numbers (`B36`, `S23`). On
+    either row, type a digit from 0 to 8 to switch that number on or off, and
+    <kbd>Backspace</kbd> to clear the row. The Rule row then shows the
+    preset's name if your numbers match one, or **Custom**.
 - **Lenia:** Radius, Mu, Sigma, dt and the height of up to 3 rings
   (see [Lenia](#lenia)); a ring at 0 is off.
 
-Speed is the only setting that acts at once, without <kbd>Enter</kbd>, so
-changing it never resets the world.
+Speed and the colour rows act at once, without <kbd>Enter</kbd>. The world
+is only rebuilt when you change a setting that needs a new one (mode, size,
+density, rule or the Lenia values); otherwise <kbd>Enter</kbd> just closes
+the menu and the world keeps running.
 
 ### ✏️ Drawing
 
@@ -233,7 +247,7 @@ copies whatever is under it at that moment.
 | 🖱️ Mouse wheel                | zoom in / out (cells from 2 to 50 pixels)  |
 | <kbd>F</kbd>                           | toggle fullscreen                          |
 | <kbd>G</kbd>                           | grid lines: black / dark grey              |
-| <kbd>C</kbd>                           | next colour: white, red, orange, yellow, green, cyan, blue, purple, pink, rainbow |
+| <kbd>C</kbd>                           | rainbow mode on / off (other colours: see the [settings menu](#menu)) |
 
 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> are read by position on the keyboard, so on an AZERTY
 keyboard they are <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd>. They don't move the view while <kbd>Ctrl</kbd> or
@@ -394,7 +408,7 @@ What's different from Life:
 - **Cells are bigger:** one Lenia cell covers 4×4 pixels when zoomed out,
   and is drawn with smooth scaling, so zooming in shows soft gradients
   rather than blocks. There are no grid lines.
-- **Colours:** the usual colours set the tint, and rainbow mode colours
+- **Colours:** the menu's colour sets the tint, and rainbow mode colours
   cells by value, from blue (low) to red (high), like a heat map.
 - **Speed:** up to one step per frame.
 
@@ -495,6 +509,8 @@ flowchart LR
 | `src/life/`     | the grid (`grid.c`) and the rules (`rules.c`)         |
 | `src/lenia/`    | Lenia: kernel, world, step, brush, copy and drawing   |
 | `src/pattern/`  | patterns, and saving and loading them as RLE          |
+| `src/world/`    | rebuilding the world with new settings                |
+| `src/menu/`     | the settings menu: rows, drawing, rules, applying     |
 | `src/render/`   | SDL window setup and drawing                          |
 | `src/input/`    | keyboard and mouse events, shortcuts, copy and paste  |
 | `src/arena/`    | the arena allocator (see its own README)              |

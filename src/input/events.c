@@ -24,7 +24,7 @@ t_error	event_manager(t_event *data)
 		if (!select_area(data, &event))
 			paint(data, &event);
 		if (event.type == SDL_EVENT_MOUSE_WHEEL)
-			zoom(data, event.wheel.y);
+			zoom(data, &event.wheel);
 		if (event.type == SDL_EVENT_DROP_FILE
 			&& rle_load(event.drop.data) == no_error)
 			data->pause = true;

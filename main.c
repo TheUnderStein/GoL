@@ -99,8 +99,8 @@ static void	game_update(t_event *ev, t_data *cfg, Uint64 *last_step,
 ** arguments the settings menu starts open. Runs the loop until the window is
 ** closed or Esc is pressed, then frees everything. Each frame: handles events,
 ** applies the menu's settings if Enter was pressed (a failed rebuild stops the
-** program), advances the world (not while the menu is open), draws the world,
-** then the menu over it, and shows the frame.
+** program), advances the world (not while the menu is open), draws the world
+** in the menu's current colour, then the menu over it, and shows the frame.
 */
 int	main(int argc, char **argv)
 {
@@ -126,6 +126,7 @@ int	main(int argc, char **argv)
 			return (render_cleanup(), arena_cleanup(), 1);
 		if (!menu_self()->open)
 			game_update(&ev, &cfg, &last_step, now);
+		ev.colour = menu_colour();
 		if (cfg.lenia)
 			lenia_render(&ev);
 		else if (set_background() == no_error)

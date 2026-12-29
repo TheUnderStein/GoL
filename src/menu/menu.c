@@ -56,28 +56,89 @@ bool	menu_event(SDL_Event *event)
 }
 
 /*
+** Returns the colour of live cells, read from the menu every frame (the
+** colour rows apply live, without Enter): PAL_RAINBOW if Rainbow is on,
+** otherwise the Hue row's colour mixed with white by the Saturation row. Each
+** channel x becomes 255 - (255 - x) * s, s going from 0 (white, the default)
+** to 1 (the pure hue), with pastel shades in between.
+*/
+Uint32	menu_colour(void)
+{
+	t_menu	*m;
+	Uint32	c;
+	float	s;
+
+	m = menu_self();
+	if (m->value[ROW_RAINBOW])
+		return (PAL_RAINBOW);
+	c = hue_to_rgb((int)m->value[ROW_HUE]);
+	s = m->value[ROW_SATURATION] / 100;
+	return ((Uint32)(255 - (255 - RED(c)) * s) << 16
+		| (Uint32)(255 - (255 - GREEN(c)) * s) << 8
+		| (Uint32)(255 - (255 - BLUE(c)) * s));
+}
+
+/*
+** Writes a rule mask as text in buf: letter ('B' or 'S'), then every number n
+** whose bit is set in mask, in increasing order. Birth 3 and 6 gives "B36",
+** an empty mask just "B". buf needs room for 11 characters (letter, 0 to 8
+** and '\0').
+*/
+static void	mask_text(char *buf, char letter, Uint16 mask)
+{
+	int	n;
+
+	*buf++ = letter;
+	n = -1;
+	while (++n <= 8)
+		if ((mask >> n) & 1)
+			*buf++ = '0' + n;
+	*buf = '\0';
+}
+
+/*
 ** Draws one row at height y: a ">" if it's selected, its label, and its value.
-** Mode is shown as Life or Lenia and Rule as the preset's text; the other
-** values use their row's format.
+** Mode is shown as Life or Lenia, Rainbow as On or Off, Rule as the preset's
+** name (or Custom), Birth and Survive as their numbers ("B36"), followed when
+** selected by a "_" cursor and a reminder to type 0-8. The other values use
+** their row's format. The Hue row also gets a swatch of the cells' colour
+** (not in rainbow mode, which has no single colour).
 */
 static void	draw_row(SDL_Renderer *r, t_row row, float y)
 {
 	const t_item	*it;
 	t_menu			*m;
 	char			buf[32];
+	Uint32			c;
 
 	it = menu_item(row);
 	m = menu_self();
 	if (row == ROW_MODE)
 		SDL_snprintf(buf, sizeof(buf), "%s", m->value[row] ? "Lenia" : "Life");
 	else if (row == ROW_RULE)
-		SDL_snprintf(buf, sizeof(buf), "%s", menu_rule((int)m->value[row]));
+		SDL_snprintf(buf, sizeof(buf), "%s", menu_rule_name(m));
+	else if (row == ROW_BIRTH || row == ROW_SURVIVE)
+	{
+		mask_text(buf, row == ROW_BIRTH ? 'B' : 'S',
+			row == ROW_BIRTH ? m->birth : m->survive);
+		if (m->row == (int)row)
+			SDL_strlcat(buf, "_ type 0-8", sizeof(buf));
+	}
+	else if (row == ROW_RAINBOW)
+		SDL_snprintf(buf, sizeof(buf), "%s", m->value[row] ? "On" : "Off");
 	else
 		SDL_snprintf(buf, sizeof(buf), it->format, m->value[row]);
 	if (m->row == (int)row)
 		SDL_RenderDebugText(r, MENU_X + 8, y, ">");
 	SDL_RenderDebugText(r, MENU_X + 20, y, it->label);
 	SDL_RenderDebugText(r, MENU_X + 110, y, buf);
+	if (row == ROW_HUE && !m->value[ROW_RAINBOW])
+	{
+		c = menu_colour();
+		SDL_SetRenderDrawColor(r, RED(c), GREEN(c), BLUE(c), 255);
+		SDL_RenderFillRect(r, &(SDL_FRect){MENU_X + 150, y, 24, 8});
+		SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+	}
 }
 
 /*

@@ -37,6 +37,7 @@ SRCS		= \
 				src/menu/menu.c \
 				src/menu/menu_rows.c \
 				src/menu/menu_apply.c \
+				src/menu/menu_rule.c \
 
 OBJ_DIR		= obj
 OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)

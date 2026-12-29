@@ -58,19 +58,27 @@ void	paint(t_event *data, SDL_Event *event)
 ** Changes the cell size by one pixel per wheel step, between CELL_MIN and
 ** CELL_MAX, and scales the camera with it so the view stays on the same place.
 */
-void	zoom(t_event *data, float wheel)
+void	zoom(t_event *data, SDL_MouseWheelEvent *wheel)
 {
-	int	old;
+	int			old;
+	int			out_w;
+	int			out_h;
+	float		k;
+	SDL_FPoint	m;
 
 	old = data->current_cell_size;
-	if (wheel > 0 && old < CELL_MAX)
+	if (wheel->y > 0 && old < CELL_MAX)
 		data->current_cell_size++;
-	else if (wheel < 0 && old > CELL_MIN)
+	else if (wheel->y < 0 && old > CELL_MIN)
 		data->current_cell_size--;
 	else
 		return ;
-	data->cam_x *= (float)data->current_cell_size / old;
-	data->cam_y *= (float)data->current_cell_size / old;
+	k = (float)data->current_cell_size / old;
+	SDL_RenderCoordinatesFromWindow(*get_renderer(), wheel->mouse_x,
+		wheel->mouse_y, &m.x, &m.y);
+	SDL_GetCurrentRenderOutputSize(*get_renderer(), &out_w, &out_h);
+	data->cam_x = data->cam_x * k + (m.x - out_w / 2.0f) * (1 - k);
+	data->cam_y = data->cam_y * k + (m.y - out_h / 2.0f) * (1 - k);
 }
 
 /*

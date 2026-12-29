@@ -41,7 +41,7 @@ bool	handle_shortcuts(t_event *data, SDL_Event *event);
 void	paint(t_event *data, SDL_Event *event);
 
 /* Zooms in or out by one pixel per wheel step. */
-void	zoom(t_event *data, float wheel);
+void	zoom(t_event *data, SDL_MouseWheelEvent *wheel);
 
 /* Moves the camera while the right button is held. */
 void	drag_camera(t_event *data, SDL_Event *event);
